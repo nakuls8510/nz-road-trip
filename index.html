@@ -51,8 +51,8 @@ summary{font-weight:700;cursor:pointer;min-height:28px}
 @media(prefers-reduced-motion:no-preference){.card{transition:box-shadow .25s}}
 </style></head><body>
 <header>
-<h1>Road Trip Radio · Sunday</h1>
-<p class="sub">Mount Pisa → Queenstown → Te Anau. Tap a stop to play its episode as you arrive.</p>
+<h1>Road Trip Radio · Middle-earth Sunday</h1>
+<p class="sub">Mount Pisa → Arrowtown → Glenorchy → Te Anau. Tap a stop to play its episode as you arrive.</p>
 </header>
 <div class="map" id="map" aria-label="Schematic route map"></div>
 <div class="status"><span class="pill" id="dl">Saving for offline…</span><span class="pill" id="gps">GPS: tap Start drive</span><button class="btn play" id="start">Start drive</button></div>
@@ -72,20 +72,24 @@ summary{font-weight:700;cursor:pointer;min-height:28px}
 <script>
 {
 const STOPS=[
- {id:"01",t:"Today at a glance",when:"Before leaving Mount Pisa · ~9:00",lat:-44.957,lon:169.237,r:0,hl:"Lake Resort by Marsden. Check-out 10 AM; the day's timings and tomorrow's Milford weather check."},
- {id:"02",t:"Cromwell",when:"9:15–10:15",lat:-45.042,lon:169.200,r:2500,hl:"The Big Fruit, the fruit stalls and Old Cromwell Town, rebuilt stone by stone before Lake Dunstan flooded the old main street."},
- {id:"03",t:"Kawarau Bridge & Gibbston",when:"10:40–12:00",lat:-45.009,lon:168.899,r:4000,hl:"The 1880 suspension bridge, 43 m above the river, where commercial bungy began in 1988. Then Gibbston Valley Cheesery."},
- {id:"04",t:"Queenstown & Lake Wakatipu",when:"12:30–2:00",lat:-45.025,lon:168.735,r:3500,hl:"Lunch, the lakefront and Queenstown Gardens playground. Look for the TSS Earnslaw and the Remarkables."},
- {id:"05",t:"Devil's Staircase & Kingston",when:"~2:30 and 2:50–3:15",lat:-45.090,lon:168.745,r:3000,hl:"Lookout high above the lake, then Kingston at its southern tip, home of the Kingston Flyer steam train."},
- {id:"07",t:"Bonus round: NZ trivia",when:"Kingston → Te Anau stretch",lat:-45.470,lon:168.680,r:3000,hl:"Nine questions, each with an 8-second pause to answer."},
- {id:"06",t:"Te Anau & the takahē",when:"~4:45 · sanctuary 5:00–6:00",lat:-45.414,lon:167.718,r:5000,hl:"Lake Te Anau and the bird sanctuary. The takahē was rediscovered in 1948 across the lake in the Murchison Mountains."}
+ {id:"01",t:"Today at a glance",when:"Before leaving Mount Pisa · ~9:15",lat:-44.957,lon:169.237,r:0,hl:"A Middle-earth day: Kawarau Gorge, Arrowtown, Deer Park Heights, Glenorchy and Paradise, then Te Anau."},
+ {id:"02",t:"Cromwell",when:"~9:30 fuel stop",lat:-45.042,lon:169.200,r:2500,hl:"The Big Fruit and the town that moved when Lake Dunstan flooded the old main street."},
+ {id:"03",t:"Kawarau Gorge & the River Anduin",when:"10:05–10:20",lat:-45.009,lon:168.899,r:4000,hl:"The 1880 bridge, the birthplace of bungy, and the gorge that played the River Anduin and the Pillars of the Kings."},
+ {id:"04",t:"Arrowtown: where the Ring was lost",when:"10:35–11:05",lat:-44.941,lon:168.832,r:2500,hl:"The Arrow River: the Ford of Bruinen and the Gladden Fields, a short walk from the car park."},
+ {id:"05",t:"Deer Park Heights",when:"11:25–12:30 (optional)",lat:-45.045,lon:168.705,r:1500,hl:"Rohan's flight to Helm's Deep and the warg attack. Feed the animals; book ahead."},
+ {id:"06",t:"Queenstown & Lake Wakatipu",when:"12:45–1:30 lunch",lat:-45.031,lon:168.662,r:1500,hl:"Gold rush history, the breathing lake, the TSS Earnslaw and the Remarkables."},
+ {id:"07",t:"Glenorchy road: Ithilien, Isengard, Lothlórien",when:"~1:50–3:35",lat:-44.995,lon:168.565,r:3000,hl:"Twelve Mile Delta, Glenorchy's red boatshed, the Isengard lookout and the Paradise beech forest."},
+ {id:"10",t:"Bonus: Lord of the Rings trivia",when:"Glenorchy → Queenstown",lat:-45.020,lon:168.600,r:2000,hl:"Nine questions about the films and this trip, with 8-second pauses."},
+ {id:"08",t:"Devil's Staircase & Kingston",when:"~5:15 and ~5:35",lat:-45.090,lon:168.745,r:3000,hl:"Lookout high above the lake, then Kingston, home of the Kingston Flyer."},
+ {id:"09",t:"Bonus: New Zealand trivia",when:"Kingston → Te Anau",lat:-45.470,lon:168.680,r:3000,hl:"Nine questions about New Zealand, with 8-second pauses."},
+ {id:"11",t:"Te Anau & the takahē",when:"~7:15 sanctuary, 8:15 dinner",lat:-45.414,lon:167.718,r:5000,hl:"Lake Te Anau, and the takahē rediscovered across the lake in 1948."}
 ];
-const ROUTE=[[-44.957,169.237],[-45.042,169.200],[-45.030,169.100],[-45.015,169.000],[-45.016,168.940],[-45.009,168.899],[-45.000,168.850],[-45.022,168.735],[-45.031,168.662],[-45.022,168.735],[-45.080,168.740],[-45.160,168.770],[-45.335,168.718],[-45.470,168.680],[-45.510,168.580],[-45.650,168.470],[-45.670,168.240],[-45.414,167.718]];
-const W=1000,H=620,lo0=167.55,lo1=169.40,la0=-44.90,la1=-45.75;
+const ROUTE=[[-44.957,169.237],[-45.042,169.200],[-45.030,169.100],[-45.015,169.000],[-45.016,168.940],[-45.009,168.899],[-44.990,168.860],[-44.941,168.832],[-44.990,168.860],[-45.000,168.850],[-45.022,168.735],[-45.045,168.705],[-45.022,168.735],[-45.031,168.662],[-45.000,168.590],[-44.995,168.565],[-44.873,168.390],[-44.810,168.380],[-44.700,168.360],[-44.810,168.380],[-44.873,168.390],[-45.031,168.662],[-45.022,168.735],[-45.080,168.740],[-45.160,168.770],[-45.335,168.718],[-45.470,168.680],[-45.510,168.580],[-45.650,168.470],[-45.670,168.240],[-45.414,167.718]];
+const W=1000,H=760,lo0=167.55,lo1=169.40,la0=-44.62,la1=-45.75;
 const X=lo=>(lo-lo0)/(lo1-lo0)*W, Y=la=>(la-la0)/(la1-la0)*H;
 const mapEl=document.getElementById('map');
 const path=ROUTE.map((p,i)=>(i?'L':'M')+X(p[1]).toFixed(1)+' '+Y(p[0]).toFixed(1)).join(' ');
-const labels={"01":["Mount Pisa",-26,-6,"end"],"02":["Cromwell",-26,30,"end"],"03":["Kawarau Bridge",-10,-30,"end"],"04":["Queenstown",-26,-14,"end"],"05":["Devil's Staircase",20,52,"start"],"07":["Bonus trivia",26,8,"start"],"06":["Te Anau",26,8,"start"]};
+const labels={"01":["",0,0,"end"],"02":["",0,0,"end"],"03":["",0,0,"end"],"04":["Arrowtown",22,-14,"start"],"05":["",0,0,"end"],"06":["Queenstown",-6,44,"end"],"07":["Glenorchy",-26,-14,"end"],"10":["",0,0,"end"],"08":["",0,0,"end"],"09":["",0,0,"end"],"11":["Te Anau",26,8,"start"]};
 mapEl.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img">
 <path d="M${X(168.62)} ${Y(-44.95)} C ${X(168.45)} ${Y(-45.0)}, ${X(168.70)} ${Y(-45.15)}, ${X(168.72)} ${Y(-45.33)} L ${X(168.76)} ${Y(-45.33)} C ${X(168.78)} ${Y(-45.12)}, ${X(168.66)} ${Y(-45.05)}, ${X(168.75)} ${Y(-45.03)} L ${X(168.74)} ${Y(-45.01)} C ${X(168.60)} ${Y(-45.0)}, ${X(168.55)} ${Y(-44.98)}, ${X(168.66)} ${Y(-44.94)}Z" fill="var(--lake)"/>
 <path d="M${X(167.68)} ${Y(-45.05)} L ${X(167.80)} ${Y(-45.05)} L ${X(167.78)} ${Y(-45.42)} L ${X(167.70)} ${Y(-45.42)}Z" fill="var(--lake)"/>
@@ -96,8 +100,8 @@ ${STOPS.map(s=>{const x=X(s.lon),y=Y(s.lat),L=labels[s.id];return `<g class="pin
 <circle id="me" r="11" fill="#2f7bff" stroke="#fff" stroke-width="4" cx="-50" cy="-50"/>
 </svg>`;
 const list=document.getElementById('list'),au=document.getElementById('au');
-let played={};try{played=JSON.parse(localStorage.getItem('rtr-sun')||'{}')}catch(e){}
-const save=()=>{try{localStorage.setItem('rtr-sun',JSON.stringify(played))}catch(e){}};
+let played={};try{played=JSON.parse(localStorage.getItem('rtr-sun2')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('rtr-sun2',JSON.stringify(played))}catch(e){}};
 const render=()=>{list.innerHTML=STOPS.map((s,i)=>`<section class="card${played[s.id]?' done':''}${i===cur?' on':''}" id="c${s.id}"><div class="num">${played[s.id]?'✓':+s.id}</div><h2>${s.t}</h2><div class="when">${s.when}${s.r?` · auto-plays within ${s.r/1000} km`:' · tap to play'}</div><p class="hl">${s.hl}</p><div class="row"><button class="btn play" data-i="${i}">${i===cur&&!au.paused?'Pause':'Play'}</button><button class="btn" data-m="${s.id}">${played[s.id]?'Mark unplayed':'Mark played'}</button></div></section>`).join('')};
 let cur=0;const urls={};
 const load=i=>{cur=i;const s=STOPS[i];au.src=urls[s.id]||('audio/'+s.id+'.mp3');document.getElementById('now').textContent=s.id+' '+s.t;render()};
