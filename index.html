@@ -1,146 +1,304 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Road Trip Radio</title>
-<link rel="manifest" href="manifest.json">
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d6e6e">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Road Trip Radio">
-<meta name="theme-color" content="#0e6f73">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<title>Road Trip Radio</title>
 <style>
-/* VOICE: a friendly in-car audio guide, big targets, readable at a glance
-   IDEA: a road-trip strip map with stops you tap, like a guidebook route card
-   PICTURE: schematic route map, Mount Pisa to Te Anau, with audio and highlight pins
-   COLOUR and TYPE: lake teal ground, tussock gold support, trail orange accent; Figtree
-   LAYOUT: map on top, sticky player, then stop cards in route order */
-:root{color-scheme:light dark;--bg:light-dark(#f4f7f6,#0d1a1c);--card:light-dark(#fff,#15272a);--ink:light-dark(#12302f,#e6f1ef);--mute:light-dark(#557070,#9fb8b5);--teal:light-dark(#0e6f73,#3fb2b3);--lake:light-dark(#cfe9e7,#173f42);--land:light-dark(#e9efd9,#1b2c22);--gold:#e2b23a;--orange:#f26b3a;--line:light-dark(#d5e2df,#24403f)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
-header{padding:20px max(4vw,16px) 8px}
-h1{font-size:clamp(28px,6vw,40px);line-height:1.05;margin:0;font-weight:800;text-wrap:balance}
-.sub{color:var(--mute);margin:6px 0 0}
-.map{margin:12px max(4vw,16px) 0;background:var(--land);border-radius:18px;overflow:hidden;position:relative}
-.map svg{display:block;width:100%;height:auto}
-.status{display:flex;flex-wrap:wrap;gap:8px;padding:10px max(4vw,16px) 0}
-.pill{font-size:14px;padding:6px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
-.pill.ok{border-color:var(--teal);color:var(--teal)}
-.player{position:sticky;top:0;z-index:5;margin:12px max(4vw,16px);background:var(--teal);color:#fff;border-radius:18px;padding:14px 16px;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;box-shadow:0 8px 24px #0003}
-.player button{width:56px;height:56px;border-radius:50%;border:0;background:#fff;color:var(--teal);font:800 22px Figtree;cursor:pointer}
-.player .nav{width:44px;height:44px;font-size:18px;background:#ffffff33;color:#fff}
-.now{font-weight:800;font-size:17px;line-height:1.2}
-.prog{height:6px;background:#ffffff40;border-radius:3px;margin-top:8px;overflow:hidden}
-.prog i{display:block;height:100%;width:0;background:var(--gold)}
-.ctr{display:flex;gap:6px}
-main{padding:0 max(4vw,16px) 40px;display:grid;gap:12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;grid-template-columns:auto 1fr;gap:4px 14px}
-.card.on{border-color:var(--orange);box-shadow:0 0 0 2px var(--orange)}
-.num{grid-row:span 3;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--lake);color:var(--teal)}
-.card.done .num{background:var(--teal);color:#fff}
-.card h2{font-size:19px;margin:0;line-height:1.2}
-.when{color:var(--mute);font-size:14px}
-.hl{font-size:15px;margin:4px 0 0}
-.row{grid-column:2;display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px Figtree;cursor:pointer}
-.btn.play{background:var(--orange);border-color:var(--orange);color:#fff}
-.btn:focus-visible,.player button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.go{grid-column:2;font-size:14px;margin:6px 0 0;padding:8px 10px;border-radius:10px;background:var(--lake)}.go b{color:var(--teal)}
-.note{font-size:14px;color:var(--mute);margin:8px 0 0}
-details{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
-summary{font-weight:700;cursor:pointer;min-height:28px}
-@media(prefers-reduced-motion:no-preference){.card{transition:box-shadow .25s}}
+:root{--teal:#0d6e6e;--teal2:#e3f1f0;--orange:#f26b3a;--ink:#14302f;--mute:#5d7270;--line:#dbe6e4;--bg:#f4f6f5;--card:#fff;--land:#eef2e6}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+button{font:inherit;cursor:pointer}
+header{position:sticky;top:0;z-index:1000;background:rgba(244,246,245,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:calc(env(safe-area-inset-top) + 10px) 16px 8px;border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:10px}
+h1{font-size:19px;margin:0;flex:1;letter-spacing:-.01em}
+h1 small{display:block;font-size:13px;font-weight:500;color:var(--mute)}
+.tabs{display:flex;gap:6px;margin-top:10px}
+.tab{flex:1;border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 4px;font-weight:700;font-size:14px;color:var(--mute);min-height:44px}
+.tab[aria-selected=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+.start{background:var(--orange);color:#fff;border:0;border-radius:999px;padding:10px 16px;font-weight:800;min-height:44px;white-space:nowrap}
+.start.on{background:var(--teal)}
+#map{height:42vh;min-height:260px;max-height:460px;background:var(--land);position:relative;z-index:1}
+.leaflet-container{background:var(--land);font:inherit}
+.mapbar{position:absolute;right:10px;bottom:10px;z-index:500;display:flex;flex-direction:column;gap:8px}
+.mapbtn{background:#fff;border:1px solid var(--line);border-radius:12px;min-width:44px;min-height:44px;font-weight:700;font-size:13px;padding:0 10px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.mapbtn.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.chips{position:absolute;left:10px;top:10px;z-index:500;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.chip{background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:600;color:var(--mute)}
+.chip.ok{color:var(--teal);border-color:#9ccfcb}
+.pin{background:var(--orange);color:#fff;border:3px solid #fff;border-radius:50%;width:30px;height:30px;display:grid;place-items:center;font-weight:800;font-size:13px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.pin.plan{background:#6b7f7d}
+.pin.done{background:#9fb3b0}
+.pin.sel{transform:scale(1.25);background:var(--teal)}
+.me{width:18px;height:18px;border-radius:50%;background:#2f7bff;border:4px solid #fff;box-shadow:0 0 0 6px rgba(47,123,255,.25)}
+main{padding:12px 12px 210px;max-width:760px;margin:0 auto}
+.dayhead{margin:6px 4px 12px}
+.dayhead h2{font-size:20px;margin:0}
+.dayhead p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.alert{background:#fff4ec;border:1px solid #f6c9ad;border-radius:14px;padding:10px 12px;font-size:14px;margin:0 0 12px}
+.tl{list-style:none;margin:0;padding:0;position:relative}
+.tl:before{content:"";position:absolute;left:58px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.it{display:grid;grid-template-columns:50px 18px 1fr;gap:0 8px;margin-bottom:10px}
+.time{font-size:13px;font-weight:700;color:var(--mute);text-align:right;padding-top:14px;line-height:1.2}
+.dot{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--line);margin:16px 0 0 1px;position:relative;z-index:1}
+.it.audio .dot{border-color:var(--orange)}
+.it.next .dot{background:var(--orange);border-color:var(--orange);box-shadow:0 0 0 5px rgba(242,107,58,.2)}
+.it.done .dot{background:var(--teal);border-color:var(--teal)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.it.next .card{border-color:var(--orange);box-shadow:0 4px 18px rgba(242,107,58,.15)}
+.it.done .card{opacity:.62}
+.it.sel .card{outline:3px solid var(--teal);outline-offset:1px}
+.badge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;border-radius:6px;padding:2px 6px;margin-bottom:4px}
+.b-next{background:var(--orange);color:#fff}
+.b-opt{background:#eef0ff;color:#4450a8}
+.card h3{margin:0;font-size:16.5px;line-height:1.3}
+.card p{margin:4px 0 0;font-size:14px;color:#33504e}
+.go{background:var(--teal2);border-radius:10px;padding:7px 9px;margin-top:8px!important;font-size:13.5px!important}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.a{border:1px solid var(--line);background:#fff;border-radius:999px;padding:0 14px;min-height:40px;font-weight:700;font-size:14px;color:var(--ink);display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.a.play{background:var(--orange);border-color:var(--orange);color:#fff}
+.a.play.playing{background:var(--teal);border-color:var(--teal)}
+.meta{font-size:12.5px;color:var(--mute);margin-top:6px}
+details.help{margin:16px 4px;color:var(--mute);font-size:14px}
+details.help summary{font-weight:700;color:var(--ink);min-height:32px}
+/* player */
+.player{position:fixed;left:0;right:0;bottom:0;z-index:1100;background:var(--teal);color:#fff;padding:10px 16px calc(env(safe-area-inset-bottom) + 10px);box-shadow:0 -6px 24px rgba(0,0,0,.18)}
+.pin2{max-width:760px;margin:0 auto}
+.ptitle{display:flex;align-items:baseline;gap:8px}
+.ptitle b{font-size:15.5px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ptitle span{font-size:12.5px;opacity:.8;white-space:nowrap}
+.seek{display:flex;align-items:center;gap:10px;margin:6px 0 4px;font-size:12.5px;font-variant-numeric:tabular-nums}
+input[type=range]{flex:1;-webkit-appearance:none;appearance:none;height:28px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,#ffc24b var(--p,0%),rgba(255,255,255,.3) var(--p,0%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;margin-top:-7px;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:rgba(255,255,255,.3)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:#ffc24b}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:0}
+.ctrls{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.c{background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:999px;min-width:46px;height:46px;font-weight:800;font-size:14px;padding:0 10px}
+.c.big{background:#fff;color:var(--teal);min-width:60px;height:60px;font-size:22px}
+@media(prefers-reduced-motion:no-preference){.card{transition:box-shadow .2s,opacity .2s}}
 </style></head><body>
 <header>
-<h1>Road Trip Radio · Monday</h1>
-<p class="sub">Te Anau → Milford Road → Milford Sound and back. Tuesday and Wednesday clips are further down. Tap a stop to play its episode as you arrive.</p>
+ <div class="top"><h1>Road Trip Radio<small id="sub">New Zealand · plan + audio guide</small></h1><button class="start" id="start">Start drive</button></div>
+ <div class="tabs" role="tablist" id="tabs"></div>
 </header>
-<div class="map" id="map" aria-label="Schematic route map"></div>
-<div class="status"><span class="pill" id="dl">Saving for offline…</span><span class="pill" id="gps">GPS: tap Start drive</span><button class="btn play" id="start">Start drive</button></div>
-<div class="player" role="region" aria-label="Player">
-  <button id="pp" aria-label="Play">▶</button>
-  <div><div class="now" id="now">Ready: Today at a glance</div><div class="prog"><i id="bar"></i></div></div>
-  <div class="ctr"><button class="nav" id="prev" aria-label="Previous">◀</button><button class="nav" id="next" aria-label="Next">▶▶</button></div>
+<div id="map" aria-label="Map of today's route">
+ <div class="chips"><span class="chip" id="dl">Saving for offline…</span><span class="chip" id="gps">GPS off</span></div>
+ <div class="mapbar"><button class="mapbtn" id="fit" aria-label="Show whole route">Route</button><button class="mapbtn" id="follow" aria-label="Follow my location">Me</button></div>
 </div>
-<main id="list"></main>
 <main>
-<details><summary>How offline and GPS work here</summary>
-<p class="note">Open this once with signal, add it to your Home Screen, and wait for “Saved for offline”. After that it opens and plays with no signal.</p>
-<p class="note">Tap Start drive before you set off: it asks for your location, unlocks audio and tries to keep the screen awake. Each episode plays by itself when you come within its trigger distance (shown on each card). iPhones pause web apps when the screen locks, so keep it on, in a phone mount, with the app open. You can always tap Play yourself. Map positions are approximate.</p>
-</details>
+ <div class="dayhead"><h2 id="dtitle"></h2><p id="dsub"></p></div>
+ <div id="alert"></div>
+ <ol class="tl" id="list"></ol>
+ <details class="help"><summary>How offline, GPS and the map work</summary>
+ <p>Open the app once with signal, add it to your Home Screen and wait for “Saved for offline ✓”. Audio and the plan then work with no signal.</p>
+ <p>The map uses OpenStreetMap. It saves the map tiles you have looked at; areas you haven't viewed with signal show as blank, but the route, stops and your blue dot still show.</p>
+ <p>Tap Start drive before you set off: it unlocks audio, keeps the screen awake and auto-plays a stop's episode when you get close (orange dots). iPhones pause web apps when the screen locks, so keep the app open in a phone mount. Navigate opens Google Maps (download offline maps for areas with no signal).</p>
+ </details>
 </main>
+<div class="player" role="region" aria-label="Audio player">
+ <div class="pin2">
+  <div class="ptitle"><b id="now">Choose an episode</b><span id="nowsub"></span></div>
+  <div class="seek"><span id="cur">0:00</span><input type="range" id="bar" min="0" max="1000" value="0" aria-label="Seek"><span id="dur">-0:00</span></div>
+  <div class="ctrls">
+   <button class="c" id="prev" aria-label="Previous episode">⏮</button>
+   <button class="c" id="back" aria-label="Back 15 seconds">−15</button>
+   <button class="c big" id="pp" aria-label="Play">▶</button>
+   <button class="c" id="fwd" aria-label="Forward 15 seconds">+15</button>
+   <button class="c" id="next" aria-label="Next episode">⏭</button>
+   <button class="c" id="spd" aria-label="Playback speed">1×</button>
+  </div>
+ </div>
+</div>
 <audio id="au" preload="auto"></audio>
+<script src="vendor/leaflet.js"></script>
 <script>
 {
-const STOPS=[
- {id:"m01",t:"Today at a glance: Milford Sound",when:"Play at breakfast · leave Te Anau ~8:15",lat:-45.414,lon:167.718,r:0,hl:"The whole day in two minutes: stops, timings, rain and the 8 pm road closure.",go:"Fill up in Te Anau before you leave: no fuel on the Milford Road and no phone signal after Te Anau Downs. Pack lunch, snacks, water and a thermos: no food on the road, and only one café at Milford (by the main car park)."},
- {id:"m02",t:"Into the Eglinton Valley",when:"~9:00 · auto-plays",lat:-45.08,lon:167.99,r:3000,hl:"Glacier-carved valley with a flat tussock floor; the only Fiordland valley you can drive through.",go:"No stop needed: it plays as you drive in. Lay-bys at the Eglinton Flats if you want a photo."},
- {id:"m03",t:"Mirror Lakes",when:"~9:15–9:30",lat:-45.0286,lon:168.0108,r:1500,hl:"10-minute boardwalk, the backwards sign and the Earl Mountains in the water.",go:"Maps: “Mirror Lakes, Milford Road” (-45.0286, 168.0108). Signposted roadside car park on the left, 56 km from Te Anau. Boardwalk starts from the car park; the loop returns beside the road."},
- {id:"m04",t:"45° South & Knobs Flat",when:"~9:40 · toilet stop",lat:-44.9629,lon:168.0188,r:1500,hl:"Halfway between the equator and the South Pole; avalanche and wildlife displays; the last flush toilets before Milford.",go:"Maps: “Knobs Flat” (62 km). Signposted roadside stop with a shelter of display panels and toilets."},
- {id:"m05",t:"Lake Gunn Nature Walk",when:"~10:00–10:40",lat:-44.8942,lon:168.0753,r:1500,hl:"Flat 45-minute loop through mossy red beech forest; DOC calls it a good walk for children.",go:"Maps: “Lake Gunn Nature Walk” or “Cascade Creek Campsite” (-44.8942, 168.0753), 76 km. Turn left at the Cascade Creek sign; track car park is signposted on the right. In heavy rain walk 10 minutes in and back."},
- {id:"m06",t:"Monkey Creek & the Homer Tunnel",when:"~11:05–11:20",lat:-44.79,lon:168.06,r:3000,hl:"Kea and whio country, then the 1.2 km Homer Tunnel, begun by five men with picks. Never feed the kea.",go:"After The Divide, Monkey Creek is a small signposted roadside stop. Homer Tunnel: lights on, wait at the traffic lights when they are working. Map pin is approximate."},
- {id:"m07",t:"The Chasm",when:"~11:35–11:55",lat:-44.7214,lon:167.9508,r:1200,hl:"20-minute return walk to the Cleddau River pouring through carved rock.",go:"Maps: “The Chasm Walk” (-44.7214, 167.9508), 109 km. Large signposted car park on the left after the tunnel. Check DOC signs for any track changes."},
- {id:"m08",t:"Milford Sound / Piopiotahi",when:"Arrive ~12:15 · cruise · leave by 3:00",lat:-44.672,lon:167.925,r:2500,hl:"A fiord, not a sound; Mitre Peak 1,692 m; seals, dolphins and tawaki penguins.",go:"Maps: “Milford Sound Visitor Terminal”. Park in the car parks near the terminal (fees apply); 10-minute covered walk to the terminal. Allow about 45 min to park and reach the terminal; check-in is 20 min before departure. Food: Discover Milford café at the main car park, or your packed lunch. Foreshore Walk starts at the car park entrance."},
- {id:"m09",t:"Bonus: Fiordland trivia",when:"Drive back to Te Anau",lat:-44.9,lon:168.07,r:0,hl:"Eight questions about today, with 8-second pauses."},
- {id:"11",t:"Te Anau & the takahē",when:"Back ~5:15 · bird sanctuary",lat:-45.43,lon:167.70,r:0,hl:"Lake Te Anau, and the takahē rediscovered across the lake in 1948.",go:"Maps: “Te Anau Bird Sanctuary”, Te Anau–Manapouri Rd, by the lake south of town. Park by the entrance."},
- {id:"05",t:"Tuesday: Deer Park Heights",when:"Tuesday 1:00–2:15",lat:-45.045,lon:168.705,r:0,hl:"Rohan's flight to Helm's Deep and the warg attack. Book online ahead.",go:"432 Peninsula Rd, Queenstown. Book online; you will need the car registration."},
- {id:"07",t:"Wednesday: Glenorchy road",when:"Wednesday 8:05",lat:-45.0668,lon:168.5447,r:0,hl:"Twelve Mile Delta (Ithilien), Glenorchy, Isengard and the Paradise beech forest.",go:"Glenorchy–Queenstown Rd; park at the Twelve Mile Delta campsite. DOC view point: -45.0668, 168.5447."},
- {id:"15",t:"Wednesday: Glenorchy wharf & red boatshed",when:"Wednesday 8:55",lat:-44.851,lon:168.388,r:0,go:"In Glenorchy turn left down to the lake. Maps: “Glenorchy Wharf”. Free car park beside the red shed; toilets by the boat ramp.",hl:"The classic photo, with Mount Earnslaw behind."},
- {id:"16",t:"Wednesday: Glenorchy lagoon boardwalk",when:"Wednesday 9:10",lat:-44.851,lon:168.388,r:0,go:"Starts at the northern end of Glenorchy near the lake on Mull St. Maps: “Glenorchy Walkway”.",hl:"Flat wetland boardwalk with birds and mountain views."},
- {id:"12",t:"Wednesday: Glenorchy",when:"Wednesday",lat:-44.851,lon:168.388,r:0,hl:"Mount Earnslaw from the opening of The Two Towers, the Dart River, and the town."},
- {id:"13",t:"Wednesday: Dan's Paddock (Isengard)",when:"Wednesday 9:55",lat:-44.6736,lon:168.3410,r:0,hl:"Where Gandalf rides to Saruman's tower.",go:"Glenorchy–Paradise Rd. Paste -44.6736, 168.3410 into Maps (DOC says its coordinates are guidelines)."},
- {id:"14",t:"Wednesday: Paradise (Lothlórien)",when:"Wednesday ~10:20",lat:-44.645,lon:168.333,r:0,hl:"Beech forest just before the Paradise sign.",go:"About 20 km from Glenorchy, just before the Paradise sign. Turn back if the fords are flooded."},
- {id:"10",t:"Bonus: Lord of the Rings trivia",when:"Any time",lat:-45.0,lon:168.47,r:0,hl:"Nine questions about the films, with 8-second pauses."}
+// ---------- data ----------
+// time: minutes after midnight (null = any time). a: audio id. r: GPS auto-play radius (m). nav: {lat,lon} or {q}
+const DAYS=[
+{key:"mon",tab:"Mon 30",date:"2026-11-30",title:"Milford Sound",sub:"Te Anau → Milford Road → Milford Sound → Te Anau · ~4 h 30 m driving",
+ alert:"<b>Heavy rain forecast.</b> Check the Milford Road status and your cruise time before leaving. No fuel and no phone signal past Te Anau Downs. Pack lunch. SH94 near The Divide closes 8 PM–5 AM: leave Milford by 3:00.",
+ route:[[-45.414,167.718],[-45.30,167.80],[-45.19,167.83],[-45.08,167.99],[-45.0286,168.0108],[-44.9995,168.0079],[-44.9629,168.0188],[-44.8942,168.0753],[-44.83,168.12],[-44.79,168.06],[-44.766,168.01],[-44.7214,167.9508],[-44.672,167.925]],
+ items:[
+ {t:"7:30",m:450,title:"Before you leave",p:"Road status (NZTA) and cruise confirmation. Fill the tank. Pack lunch, snacks, water, rain jackets, dry clothes for your little one.",a:"m01",at:"Today at a glance",lat:-45.414,lon:167.718,nav:{q:"Te Anau fuel station"}},
+ {t:"8:15",m:495,title:"Leave Te Anau",p:"SH94 north along Lake Te Anau.",lat:-45.414,lon:167.718},
+ {t:"9:00",m:540,title:"Into the Eglinton Valley",p:"Glacier-carved valley with a flat tussock floor. No stop needed; plays as you drive in.",a:"m02",r:3000,lat:-45.08,lon:167.99,go:"Lay-bys on the Eglinton Flats if you want a photo."},
+ {t:"9:15",m:555,title:"Mirror Lakes",p:"10-minute boardwalk. Find the sign written backwards.",a:"m03",r:1500,lat:-45.0286,lon:168.0108,nav:{lat:-45.0286,lon:168.0108},go:"56 km. Signposted car park beside the road; boardwalk starts from it. The loop returns beside the road: hold hands."},
+ {t:"9:40",m:580,title:"45° South & Knobs Flat",p:"Toilets (last flush toilets before Milford), avalanche and wildlife displays.",a:"m04",r:1500,lat:-44.9629,lon:168.0188,nav:{q:"Knobs Flat, Milford Road"},go:"62 km. Signposted roadside stop with shelter and toilets."},
+ {t:"10:00",m:600,title:"Lake Gunn Nature Walk",p:"Flat 45-min loop through mossy red beech. In heavy rain, 10 min in and back.",a:"m05",r:1500,lat:-44.8942,lon:168.0753,nav:{lat:-44.8942,lon:168.0753},go:"76 km. Turn left at the Cascade Creek sign; track car park signposted shortly after on the right."},
+ {t:"10:55",m:655,title:"The Divide",p:"Toilets. Start of the Routeburn Track.",lat:-44.83,lon:168.12,nav:{q:"The Divide car park, Milford Road"}},
+ {t:"11:05",m:665,title:"Monkey Creek & Homer Tunnel",p:"Kea and whio (blue duck). Never feed kea. Tunnel: lights on, obey the traffic lights.",a:"m06",r:3000,lat:-44.79,lon:168.06,nav:{q:"Homer Tunnel"},go:"Monkey Creek is a small signposted roadside stop after The Divide. Stop only in marked areas."},
+ {t:"11:35",m:695,title:"The Chasm",p:"20-min return walk to the roaring Cleddau River.",a:"m07",r:1200,lat:-44.7214,lon:167.9508,nav:{lat:-44.7214,lon:167.9508},go:"109 km. Large signposted car park after the tunnel. Check the DOC sign for track changes."},
+ {t:"12:15",m:735,title:"Milford Sound / Piopiotahi",p:"Cruise: look for seals, dolphins and tawaki penguins. Allow ~45 min to park and reach the terminal; check-in 20 min before departure.",a:"m08",r:2500,lat:-44.672,lon:167.925,nav:{q:"Milford Sound Visitor Terminal"},go:"Paid car parks near the terminal; 10-min covered walk. Food: Discover Milford café at the main car park."},
+ {t:"After",m:null,title:"Milford Foreshore Walk",p:"Easy 30-min loop with the best Mitre Peak views. Sandfly repellent.",lat:-44.6705,lon:167.927,go:"Starts at the car park entrance."},
+ {t:"3:00",m:900,title:"Leave Milford",p:"Same road back. Be through The Divide well before 8 PM.",a:"m09",at:"Bonus: Fiordland trivia",lat:-44.672,lon:167.925},
+ {t:"5:15",m:1035,title:"Te Anau Bird Sanctuary",p:"Takahē and other native birds.",a:"11",at:"Te Anau & the takahē",lat:-45.43,lon:167.70,nav:{q:"Te Anau Bird Sanctuary"},go:"By the lake on the Te Anau–Manapouri Rd, south of town."},
+ {t:"Eve",m:1110,title:"Dinner in Te Anau · pack",p:"Checkout 9:45 AM tomorrow.",lat:-45.414,lon:167.718}
+ ]},
+{key:"tue",tab:"Tue 1",date:"2026-12-01",title:"Queenstown",sub:"Te Anau → Mossburn → Queenstown · ~2 h driving · rain likely",
+ alert:"Pick <b>Option A</b> (Deer Park, Kiwi Park, Skyline) or <b>Option B</b> (Lord of the Rings 4WD tour, then Skyline). Book Deer Park online first; it needs the car's registration.",
+ route:[[-45.414,167.718],[-45.53,167.96],[-45.67,168.24],[-45.66,168.45],[-45.335,168.718],[-45.16,168.77],[-45.09,168.745],[-45.02,168.74],[-45.031,168.662]],
+ items:[
+ {t:"9:45",m:585,title:"Check out, Te Anau",p:"Checkout before 10:00.",lat:-45.414,lon:167.718},
+ {t:"10:30",m:630,title:"Mossburn",p:"Fuel and coffee, then straight through.",lat:-45.67,lon:168.24,nav:{q:"Mossburn"}},
+ {t:"11:50",m:710,title:"Queenstown",p:"Drop bags; lunch 12:00–12:45.",a:"06",at:"Queenstown & Lake Wakatipu",lat:-45.031,lon:168.662,nav:{q:"Queenstown"}},
+ {t:"1:00",m:780,opt:"Option A",title:"Deer Park Heights",p:"LOTR: Rohan's flight to Helm's Deep and the warg ambush. Hand-feed the animals.",a:"05",lat:-45.046,lon:168.703,nav:{q:"Deer Park Heights, 432 Peninsula Road, Queenstown"},go:"432 Peninsula Rd, Kelvin Heights, ~15 min from town. Book online: NZ$75 per car."},
+ {t:"2:35",m:875,opt:"Option A",title:"Kiwi Park",p:"Kiwi, kea and a conservation show.",lat:-45.0305,lon:168.6575,nav:{q:"Kiwi Park Queenstown"},go:"Brecon St, at the base of the gondola."},
+ {t:"3:45",m:945,opt:"Option A",title:"Skyline gondola & luge",p:"Kids ride the luge with an adult. Views over the Remarkables.",lat:-45.0310,lon:168.6585,nav:{q:"Skyline Queenstown"},go:"Car park at 53 Brecon St, behind the gondola."},
+ {t:"1:30",m:810,opt:"Option B",title:"LOTR 4WD tour (Nomad Safaris)",p:"Half-day film locations and gold panning; runs in all weather. Replaces Deer Park and Kiwi Park.",lat:-45.031,lon:168.662,nav:{q:"Nomad Safaris Queenstown"}},
+ {t:"6:00",m:1080,opt:"Option B",title:"Skyline gondola, luge & dinner",p:"Evening up the gondola after the tour.",lat:-45.0310,lon:168.6585,nav:{q:"Skyline Queenstown"}},
+ {t:"Eve",m:1170,title:"Queenstown Gardens · pack",p:"Playground if there's energy left. Pack for tomorrow's flight.",lat:-45.036,lon:168.662,nav:{q:"Queenstown Gardens"}}
+ ]},
+{key:"wed",tab:"Wed 2",date:"2026-12-02",title:"Glenorchy, then fly home",sub:"Queenstown → Glenorchy → Paradise → Queenstown Airport",
+ alert:"Car back at Queenstown Airport by <b>12:30</b> (flight 2:15). Running late? Turn around at Glenorchy and skip Paradise.",
+ route:[[-45.031,168.662],[-45.050,168.600],[-45.0668,168.5447],[-45.000,168.470],[-44.851,168.388],[-44.780,168.380],[-44.6736,168.3410],[-44.645,168.333],[-44.6736,168.3410],[-44.780,168.380],[-44.851,168.388],[-45.000,168.470],[-45.0668,168.5447],[-45.050,168.600],[-45.031,168.662],[-45.021,168.739]],
+ items:[
+ {t:"7:45",m:465,title:"Check out",p:"Bags in the car; you won't come back to town.",lat:-45.031,lon:168.662},
+ {t:"8:05",m:485,title:"Twelve Mile Delta: Ithilien",p:"Faramir's Rangers, the oliphaunts and the po-tay-toes spot.",a:"07",lat:-45.0668,lon:168.5447,nav:{lat:-45.0668,lon:168.5447},go:"Glenorchy–Queenstown Rd; park at the Twelve Mile Delta campsite. DOC view point -45.0668, 168.5447."},
+ {t:"8:30",m:510,title:"Glenorchy (listen on the drive)",p:"Mount Earnslaw, the Dart River and the town.",a:"12",lat:-44.86,lon:168.40},
+ {t:"8:55",m:535,title:"Glenorchy wharf & red boatshed",p:"The classic photo with Mount Earnslaw behind.",a:"15",lat:-44.851,lon:168.388,nav:{q:"Glenorchy Wharf"},go:"Turn left down to the lake; free car park beside the shed; toilets by the boat ramp."},
+ {t:"9:10",m:550,title:"Glenorchy lagoon boardwalk",p:"Flat wetland boardwalk; walk out a little way and back.",a:"16",lat:-44.848,lon:168.386,nav:{q:"Glenorchy Walkway"},go:"North end of town near the lake on Mull St; walk from the wharf car park."},
+ {t:"9:55",m:595,title:"Dan's Paddock: Isengard",p:"Gandalf rides to Saruman's tower.",a:"13",lat:-44.6736,lon:168.3410,nav:{lat:-44.6736,lon:168.3410},go:"Glenorchy–Paradise Rd (gravel). DOC coordinates are a guideline."},
+ {t:"10:20",m:620,title:"Paradise: Lothlórien",p:"Beech forest just before the Paradise sign. Turn back by 10:30.",a:"14",lat:-44.645,lon:168.333,go:"~20 km from Glenorchy. No verified pin. Don't cross flooded fords."},
+ {t:"11:45",m:705,title:"Frankton: fuel",p:"Fill up before returning the car.",lat:-45.017,lon:168.73,nav:{q:"fuel Frankton Queenstown"}},
+ {t:"12:15",m:735,title:"Queenstown Airport",p:"Return the car by 12:30. Flight 2:15 PM.",lat:-45.021,lon:168.739,nav:{q:"Queenstown Airport rental car return"}},
+ {t:"Any",m:null,title:"Bonus: Lord of the Rings trivia",p:"Nine questions, 8-second pauses.",a:"10",lat:null,lon:null}
+ ]}
 ];
-const ROUTE=[[-45.414,167.718],[-45.30,167.80],[-45.19,167.83],[-45.08,167.99],[-45.0286,168.0108],[-44.9995,168.0079],[-44.9629,168.0188],[-44.8942,168.0753],[-44.83,168.12],[-44.79,168.06],[-44.766,168.01],[-44.7214,167.9508],[-44.672,167.925]];
-const W=800,H=1100,lo0=167.60,lo1=168.25,la0=-44.60,la1=-45.47;
-const X=lo=>(lo-lo0)/(lo1-lo0)*W, Y=la=>(la-la0)/(la1-la0)*H;
-const mapEl=document.getElementById('map');
-const path=ROUTE.map((p,i)=>(i?'L':'M')+X(p[1]).toFixed(1)+' '+Y(p[0]).toFixed(1)).join(' ');
-const labels={"m01":["Te Anau",26,8,"start"],"m03":["Mirror Lakes",28,8,"start"],"m05":["Lake Gunn",28,8,"start"],"m07":["The Chasm",-28,8,"end"],"m08":["Milford Sound",-28,-10,"end"]};
-mapEl.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img">
-<path d="M${X(167.68)} ${Y(-45.05)} L ${X(167.80)} ${Y(-45.05)} L ${X(167.78)} ${Y(-45.42)} L ${X(167.70)} ${Y(-45.42)}Z" fill="var(--lake)"/>
-<path d="${path}" fill="none" stroke="var(--teal)" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" opacity=".35"/>
-<path d="${path}" fill="none" stroke="var(--teal)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-${STOPS.map(s=>{const x=X(s.lon),y=Y(s.lat),L=labels[s.id]||["",0,0,"end"];return `<g class="pin" data-id="${s.id}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="20" fill="var(--orange)" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y+7}" text-anchor="middle" font-size="20" font-weight="800" fill="#fff">${s.id.replace(/^m0?/,"")}</text><text x="${x+L[1]}" y="${y+L[2]}" text-anchor="${L[3]}" font-size="28" font-weight="700" fill="var(--ink)" paint-order="stroke" stroke="var(--land)" stroke-width="7">${L[0]}</text></g>`}).join('')}
-<circle id="me" r="11" fill="#2f7bff" stroke="#fff" stroke-width="4" cx="-50" cy="-50"/>
-</svg>`;
-const list=document.getElementById('list'),au=document.getElementById('au');
-let played={};try{played=JSON.parse(localStorage.getItem('rtr-mon')||'{}')}catch(e){}
-const save=()=>{try{localStorage.setItem('rtr-mon',JSON.stringify(played))}catch(e){}};
-const render=()=>{list.innerHTML=STOPS.map((s,i)=>`<section class="card${played[s.id]?' done':''}${i===cur?' on':''}" id="c${s.id}"><div class="num">${played[s.id]?'✓':s.id.replace(/^m0?/,'')}</div><h2>${s.t}</h2><div class="when">${s.when}${s.r?` · auto-plays within ${s.r/1000} km`:' · tap to play'}</div><p class="hl">${s.hl}</p>${s.go?`<p class="go"><b>Getting there:</b> ${s.go}</p>`:''}<div class="row"><button class="btn play" data-i="${i}">${i===cur&&!au.paused?'Pause':'Play'}</button><button class="btn" data-m="${s.id}">${played[s.id]?'Mark unplayed':'Mark played'}</button></div></section>`).join('')};
-let cur=0;const urls={};
-const load=i=>{cur=i;const s=STOPS[i];au.src=urls[s.id]||('audio/'+s.id+'.mp3');document.getElementById('now').textContent=s.t;render()};
-const play=i=>{if(i!==cur||!au.src)load(i);au.play().catch(()=>{document.getElementById('now').textContent='Tap ▶ to start '+STOPS[cur].t})};
-document.getElementById('pp').onclick=()=>{if(!au.src)load(cur);au.paused?play(cur):au.pause()};
-document.getElementById('prev').onclick=()=>play(Math.max(0,cur-1));
-document.getElementById('next').onclick=()=>play(Math.min(STOPS.length-1,cur+1));
-list.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.i!==undefined){const i=+b.dataset.i;if(i===cur&&!au.paused)au.pause();else play(i)}if(b.dataset.m){played[b.dataset.m]=!played[b.dataset.m];save();render()}};
-mapEl.addEventListener('click',e=>{const g=e.target.closest('.pin');if(!g)return;const i=STOPS.findIndex(s=>s.id===g.dataset.id);document.getElementById('c'+g.dataset.id).scrollIntoView({behavior:'smooth',block:'center'});play(i)});
-au.onplay=au.onpause=()=>{document.getElementById('pp').textContent=au.paused?'▶':'❚❚';render()};
-au.ontimeupdate=()=>{document.getElementById('bar').style.width=(au.duration?au.currentTime/au.duration*100:0)+'%'};
-au.onended=()=>{played[STOPS[cur].id]=true;save();render()};
-render();
-// cache audio as blobs so it plays without signal
-(async()=>{let n=0;const dl=document.getElementById('dl');for(const s of STOPS){try{const r=await fetch('audio/'+s.id+'.mp3');urls[s.id]=URL.createObjectURL(await r.blob());n++;dl.textContent=`Saving audio… ${n}/${STOPS.length}`}catch(e){}}
-dl.textContent=n===STOPS.length?'Saved for offline ✓':`Saved ${n}/${STOPS.length}. Reopen with signal`;if(n===STOPS.length)dl.classList.add('ok');if(au.src&&au.paused&&!au.currentTime)au.src=urls[STOPS[cur].id]})();
-// GPS auto-play
-const gp=document.getElementById('gps');
+
+// ---------- helpers ----------
+const $=id=>document.getElementById(id);
+const au=$('au');
+let played={},done={};
+try{played=JSON.parse(localStorage.getItem('rtr3-played')||'{}');done=JSON.parse(localStorage.getItem('rtr3-done')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('rtr3-played',JSON.stringify(played));localStorage.setItem('rtr3-done',JSON.stringify(done))}catch(e){}};
+const fmt=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const nzNow=()=>{const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Pacific/Auckland',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());const g=t=>p.find(x=>x.type===t).value;return{date:`${g('year')}-${g('month')}-${g('day')}`,min:+g('hour')*60+ +g('minute')}};
+const navUrl=n=>n.q?`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(n.q)}`:`https://www.google.com/maps/dir/?api=1&destination=${n.lat},${n.lon}`;
+const ALL=DAYS.flatMap(d=>d.items.map((it,i)=>({...it,day:d.key,uid:d.key+i})));
+DAYS.forEach(d=>d.items.forEach((it,i)=>it.uid=d.key+i));
+
+// ---------- day selection ----------
+const today=nzNow();
+let dayKey=(DAYS.find(d=>d.date===today.date)||(today.date<DAYS[0].date?DAYS[0]:today.date>DAYS[2].date?DAYS[2]:DAYS[0])).key;
+const day=()=>DAYS.find(d=>d.key===dayKey);
+$('tabs').innerHTML=DAYS.map(d=>`<button class="tab" role="tab" data-k="${d.key}">${d.tab}</button>`).join('');
+$('tabs').onclick=e=>{const b=e.target.closest('.tab');if(!b)return;dayKey=b.dataset.k;sel=null;renderAll(true)};
+
+// ---------- map ----------
+const map=L.map('map',{zoomControl:false,attributionControl:true});
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,crossOrigin:true,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+let routeLayer=L.layerGroup().addTo(map),pinLayer=L.layerGroup().addTo(map),pins={},meMarker=null,follow=false,sel=null;
+const drawMap=fit=>{
+ routeLayer.clearLayers();pinLayer.clearLayers();pins={};
+ const d=day();
+ L.polyline(d.route,{color:'#fff',weight:9,opacity:.9}).addTo(routeLayer);
+ L.polyline(d.route,{color:'#0d6e6e',weight:5,opacity:.95}).addTo(routeLayer);
+ let n=0;
+ d.items.forEach(it=>{if(it.lat==null)return;n++;
+  const cls='pin'+(it.a?'':' plan')+(done[it.uid]||played[it.a]&&it.a?' done':'')+(sel===it.uid?' sel':'');
+  const mk=L.marker([it.lat,it.lon],{icon:L.divIcon({className:'',html:`<div class="${cls}">${it.num}</div>`,iconSize:[30,30],iconAnchor:[15,15]}),title:it.title,zIndexOffset:sel===it.uid?1000:0}).addTo(pinLayer);
+  mk.on('click',()=>select(it.uid,true));pins[it.uid]=mk});
+ if(fit)map.fitBounds(L.latLngBounds(d.route),{padding:[28,28]});
+};
+$('fit').onclick=()=>{follow=false;$('follow').classList.remove('on');map.fitBounds(L.latLngBounds(day().route),{padding:[28,28]})};
+$('follow').onclick=()=>{follow=!follow;$('follow').classList.toggle('on',follow);if(follow&&meMarker)map.setView(meMarker.getLatLng(),13);if(follow&&!meMarker)startGPS()};
+
+// ---------- list ----------
+const nextUid=()=>{const d=day();if(d.date!==nzNow().date)return null;const now=nzNow().min;const c=d.items.filter(it=>it.m!=null&&!done[it.uid]&&it.m>=now-15);return c.length?c[0].uid:null};
+const renderList=()=>{
+ const d=day(),nx=nextUid();let n=0;
+ d.items.forEach(it=>{it.num=it.lat==null?'':++n});
+ $('dtitle').textContent=d.title;$('dsub').textContent=d.sub;
+ $('alert').innerHTML=d.alert?`<div class="alert">${d.alert}</div>`:'';
+ $('list').innerHTML=d.items.map(it=>{
+  const isDone=done[it.uid]||(it.a&&played[it.a]&&!it.m);
+  const playing=curA===it.a&&!au.paused;
+  return `<li class="it${it.a?' audio':''}${nx===it.uid?' next':''}${done[it.uid]?' done':''}${sel===it.uid?' sel':''}" id="i-${it.uid}" data-u="${it.uid}">
+  <div class="time">${it.t}</div><div class="dot"></div>
+  <div class="card">${nx===it.uid?'<span class="badge b-next">Next up</span> ':''}${it.opt?`<span class="badge b-opt">${it.opt}</span>`:''}
+   <h3>${it.num?it.num+'. ':''}${it.title}</h3><p>${it.p}</p>${it.go?`<p class="go"><b>Getting there:</b> ${it.go}</p>`:''}
+   <div class="acts">${it.a?`<button class="a play${playing?' playing':''}" data-play="${it.uid}">${playing?'❚❚ Pause':'▶ '+(played[it.a]?'Replay':'Play')}</button>`:''}${it.nav?`<a class="a" href="${navUrl(it.nav)}" target="_blank" rel="noopener">Navigate ↗</a>`:''}<button class="a" data-done="${it.uid}">${done[it.uid]?'✓ Done':'Mark done'}</button></div>
+   ${it.a?`<div class="meta">${it.r?'Auto-plays within '+(it.r/1000)+' km':'Tap Play'}${dur[it.a]?' · '+fmt(dur[it.a]):''}${played[it.a]?' · played':''}</div>`:''}
+  </div></li>`}).join('');
+ document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.k===dayKey));
+};
+const renderAll=fit=>{renderList();drawMap(fit)};
+const select=(uid,scroll)=>{sel=uid;renderAll(false);const it=ALL.find(x=>x.uid===uid);if(it&&it.lat!=null)map.flyTo([it.lat,it.lon],Math.max(map.getZoom(),11),{duration:.6});if(scroll)$('i-'+uid)?.scrollIntoView({behavior:'smooth',block:'center'})};
+$('list').onclick=e=>{
+ const p=e.target.closest('[data-play]'),dn=e.target.closest('[data-done]');
+ if(p){const it=ALL.find(x=>x.uid===p.dataset.play);if(curA===it.a&&!au.paused)au.pause();else playItem(it);return}
+ if(dn){done[dn.dataset.done]=!done[dn.dataset.done];save();renderAll(false);return}
+ if(e.target.closest('a'))return;
+ const li=e.target.closest('.it');if(li)select(li.dataset.u,false)};
+
+// ---------- player ----------
+const urls={},dur={};let curA=null,curItem=null;
+const queue=()=>day().items.filter(it=>it.a);
+const label=it=>it.at||it.title;
+const playItem=(it,autoplay=true)=>{
+ if(curA!==it.a){curA=it.a;curItem=it;au.src=urls[it.a]||('audio/'+it.a+'.mp3');au.playbackRate=rate}
+ $('now').textContent=label(it);$('nowsub').textContent=day().tab+' · '+it.t;
+ if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:label(it),artist:'Road Trip Radio',album:day().title,artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]})}
+ if(autoplay)au.play().catch(()=>{$('now').textContent='Tap ▶ to play: '+label(it)});
+ renderList();
+};
+const step=k=>{const q=queue();if(!q.length)return;let i=q.findIndex(it=>it.a===curA);i=i<0?0:Math.min(q.length-1,Math.max(0,i+k));playItem(q[i])};
+$('pp').onclick=()=>{if(!curA){const q=queue(),nx=nextUid();const it=q.find(x=>x.uid===nx)||q.find(x=>!played[x.a])||q[0];if(it)playItem(it);return}au.paused?au.play():au.pause()};
+$('prev').onclick=()=>{if(au.currentTime>5){au.currentTime=0}else step(-1)};
+$('next').onclick=()=>step(1);
+$('back').onclick=()=>{au.currentTime=Math.max(0,au.currentTime-15)};
+$('fwd').onclick=()=>{au.currentTime=Math.min(au.duration||0,au.currentTime+15)};
+let rate=1;const rates=[1,1.25,1.5,.85];
+$('spd').onclick=()=>{rate=rates[(rates.indexOf(rate)+1)%rates.length];au.playbackRate=rate;$('spd').textContent=rate+'×'};
+const bar=$('bar');let dragging=false;
+bar.oninput=()=>{dragging=true;const t=bar.value/1000*(au.duration||0);$('cur').textContent=fmt(t);bar.style.setProperty('--p',bar.value/10+'%')};
+bar.onchange=()=>{if(au.duration)au.currentTime=bar.value/1000*au.duration;dragging=false};
+au.ontimeupdate=()=>{if(dragging)return;const d=au.duration||0,v=d?au.currentTime/d*1000:0;bar.value=v;bar.style.setProperty('--p',v/10+'%');$('cur').textContent=fmt(au.currentTime);$('dur').textContent='-'+fmt(d-au.currentTime)};
+au.onloadedmetadata=()=>{if(curA){dur[curA]=au.duration}au.ontimeupdate()};
+au.onplay=au.onpause=()=>{$('pp').textContent=au.paused?'▶':'❚❚';$('pp').setAttribute('aria-label',au.paused?'Play':'Pause');renderList()};
+au.onended=()=>{if(curA){played[curA]=true;save()}renderAll(false)};
+if('mediaSession' in navigator){const ms=navigator.mediaSession;
+ ms.setActionHandler('play',()=>au.play());ms.setActionHandler('pause',()=>au.pause());
+ ms.setActionHandler('seekbackward',()=>$('back').onclick());ms.setActionHandler('seekforward',()=>$('fwd').onclick());
+ ms.setActionHandler('previoustrack',()=>step(-1));ms.setActionHandler('nexttrack',()=>step(1));
+ try{ms.setActionHandler('seekto',e=>{au.currentTime=e.seekTime})}catch(e){}}
+
+// ---------- offline audio ----------
+(async()=>{const ids=[...new Set(ALL.filter(x=>x.a).map(x=>x.a))];let n=0;const dl=$('dl');
+ for(const id of ids){try{const r=await fetch('audio/'+id+'.mp3');if(!r.ok)throw 0;urls[id]=URL.createObjectURL(await r.blob());n++;dl.textContent=`Saving audio ${n}/${ids.length}…`
+  const t=new Audio(urls[id]);t.preload='metadata';t.onloadedmetadata=()=>{dur[id]=t.duration;if(day().items.some(i=>i.a===id))renderList()}}catch(e){}}
+ dl.textContent=n===ids.length?'Saved for offline ✓':`Saved ${n}/${ids.length}: reopen with signal`;if(n===ids.length)dl.classList.add('ok')})();
+
+// ---------- GPS ----------
+const gp=$('gps');
 const dist=(a,b,c,d)=>{const R=6371e3,t=Math.PI/180,x=(d-b)*t*Math.cos((a+c)/2*t),y=(c-a)*t;return Math.hypot(x,y)*R};
-let wl=null;const wake=async()=>{try{wl=await navigator.wakeLock.request('screen')}catch(e){}};
+let wl=null,watching=false,last=null;const wake=async()=>{try{wl=await navigator.wakeLock.request('screen')}catch(e){}};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&wl)wake()});
-document.getElementById('start').onclick=()=>{
- au.src=urls[STOPS[cur].id]||('audio/'+STOPS[cur].id+'.mp3');au.play().then(()=>{au.pause();au.currentTime=0}).catch(()=>{});
- wake();
- if(!navigator.geolocation){gp.textContent='GPS not available: tap Play at each stop';return}
- gp.textContent='GPS: finding you…';
- let last=null;setInterval(()=>{if(last)chk(last)},5000);const chk=p=>{last=p;const {latitude:la,longitude:lo}=p.coords;const me=document.getElementById('me');me.setAttribute('cx',X(lo));me.setAttribute('cy',Y(la));
-  let best=null;for(const s of STOPS){if(!s.r||played[s.id])continue;const d=dist(la,lo,s.lat,s.lon);if(!best||d<best.d)best={s,d}}
-  gp.textContent=best?`GPS on · next: ${best.s.t}, ${(best.d/1000).toFixed(1)} km`:'GPS on · all stops played';gp.classList.add('ok');
-  if(best&&best.d<best.s.r&&au.paused){played[best.s.id]=true;save();play(STOPS.indexOf(best.s))}};
- navigator.geolocation.watchPosition(chk,
- err=>{gp.textContent='Location blocked: allow it in Settings, or tap Play';gp.classList.remove('ok')},{enableHighAccuracy:true,maximumAge:10000});
- document.getElementById('start').textContent='Driving';};
+const chk=p=>{last=p;const la=p.coords.latitude,lo=p.coords.longitude;
+ if(!meMarker)meMarker=L.marker([la,lo],{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[18,18],iconAnchor:[9,9]}),zIndexOffset:2000}).addTo(map);else meMarker.setLatLng([la,lo]);
+ if(follow)map.panTo([la,lo]);
+ let best=null;for(const it of day().items){if(!it.r||played[it.a])continue;const d=dist(la,lo,it.lat,it.lon);if(!best||d<best.d)best={it,d}}
+ gp.textContent=best?`GPS · ${best.it.title} in ${(best.d/1000).toFixed(1)} km`:'GPS on';gp.classList.add('ok');
+ if(best&&best.d<best.it.r&&au.paused){played[best.it.a]=true;save();playItem(best.it);select(best.it.uid,false)}};
+const startGPS=()=>{if(watching)return;if(!navigator.geolocation){gp.textContent='No GPS: tap Play at each stop';return}
+ watching=true;gp.textContent='GPS: finding you…';
+ navigator.geolocation.watchPosition(chk,()=>{gp.textContent='Location blocked: allow it, or tap Play';gp.classList.remove('ok');watching=false},{enableHighAccuracy:true,maximumAge:10000});
+ setInterval(()=>{if(last)chk(last)},5000)};
+$('start').onclick=()=>{
+ // unlock audio on iOS with a user gesture
+ const q=queue();if(!curA&&q[0]){au.src=urls[q[0].a]||('audio/'+q[0].a+'.mp3');au.play().then(()=>{au.pause();au.currentTime=0}).catch(()=>{});curA=q[0].a;curItem=q[0];$('now').textContent=label(q[0])}
+ wake();startGPS();$('start').textContent='Driving';$('start').classList.add('on')};
+
+setInterval(()=>renderList(),60000);
+renderAll(true);
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 }
 </script>
