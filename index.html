@@ -23,7 +23,7 @@ h1 small{display:block;font-size:13px;font-weight:500;color:var(--mute)}
 .tab[aria-selected=true]{background:var(--teal);border-color:var(--teal);color:#fff}
 .start{background:var(--orange);color:#fff;border:0;border-radius:999px;padding:10px 16px;font-weight:800;min-height:44px;white-space:nowrap}
 .start.on{background:var(--teal)}
-#map{height:42vh;min-height:260px;max-height:460px;background:var(--land);position:relative;z-index:1}
+#map{height:52vh;min-height:300px;max-height:560px;background:var(--land);position:relative;z-index:1}
 .leaflet-container{background:var(--land);font:inherit}
 .mapbar{position:absolute;right:10px;bottom:10px;z-index:500;display:flex;flex-direction:column;gap:8px}
 .mapbtn{background:#fff;border:1px solid var(--line);border-radius:12px;min-width:44px;min-height:44px;font-weight:700;font-size:13px;padding:0 10px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
@@ -85,7 +85,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 @media(prefers-reduced-motion:no-preference){.card{transition:box-shadow .2s,opacity .2s}}
 </style></head><body>
 <header>
- <div class="top"><h1>Road Trip Radio<small id="sub">New Zealand · plan + audio guide</small></h1><button class="start" id="start">Start drive</button></div>
+ <div class="top"><h1>Road Trip Radio<small id="sub">Plan + audio guide · v3 (map update 7:45 AM Mon)</small></h1><button class="start" id="start">Start drive</button></div>
  <div class="tabs" role="tablist" id="tabs"></div>
 </header>
 <div id="map" aria-label="Map of today's route">
@@ -193,8 +193,8 @@ $('tabs').innerHTML=DAYS.map(d=>`<button class="tab" role="tab" data-k="${d.key}
 $('tabs').onclick=e=>{const b=e.target.closest('.tab');if(!b)return;dayKey=b.dataset.k;sel=null;renderAll(true)};
 
 // ---------- map ----------
-const map=L.map('map',{zoomControl:false,attributionControl:true});
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,crossOrigin:true,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+const map=L.map('map',{zoomControl:true,attributionControl:true});map.zoomControl.setPosition('topright');
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
 let routeLayer=L.layerGroup().addTo(map),pinLayer=L.layerGroup().addTo(map),pins={},meMarker=null,follow=false,sel=null;
 const drawMap=fit=>{
  routeLayer.clearLayers();pinLayer.clearLayers();pins={};
@@ -298,6 +298,7 @@ $('start').onclick=()=>{
  wake();startGPS();$('start').textContent='Driving';$('start').classList.add('on')};
 
 setInterval(()=>renderList(),60000);
+let tErr=0,tOk=0;map.on('tileerror',()=>{tErr++;if(tErr>6&&!tOk)$('gps').insertAdjacentHTML('afterend','<span class="chip">Map tiles need signal</span>')});map.on('tileload',()=>tOk++);
 renderAll(true);
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 }
