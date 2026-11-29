@@ -45,6 +45,7 @@ main{padding:0 max(4vw,16px) 40px;display:grid;gap:12px}
 .btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px Figtree;cursor:pointer}
 .btn.play{background:var(--orange);border-color:var(--orange);color:#fff}
 .btn:focus-visible,.player button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.go{grid-column:2;font-size:14px;margin:6px 0 0;padding:8px 10px;border-radius:10px;background:var(--lake)}.go b{color:var(--teal)}
 .note{font-size:14px;color:var(--mute);margin:8px 0 0}
 details{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
 summary{font-weight:700;cursor:pointer;min-height:28px}
@@ -78,10 +79,12 @@ const STOPS=[
  {id:"04",t:"Arrowtown: where the Ring was lost",when:"1:25–2:25 with lunch",lat:-44.941,lon:168.832,r:2500,hl:"The Arrow River: the Ford of Bruinen and the Gladden Fields, a short walk from the car park."},
  {id:"05",t:"Deer Park Heights",when:"Not done today · moved to Tuesday",lat:-45.045,lon:168.705,r:0,hl:"Rohan's flight to Helm's Deep and the warg attack. Feed the animals; book ahead."},
  {id:"06",t:"Queenstown & Lake Wakatipu",when:"Early dinner ~3:25–4:00",lat:-45.031,lon:168.662,r:0,hl:"Gold rush history, the breathing lake, the TSS Earnslaw and the Remarkables."},
- {id:"07",t:"Glenorchy road: Ithilien, Isengard, Lothlórien",when:"Ithilien camp 4:20 · Glenorchy 5:15 · Lothlórien and Isengard ~6:15–6:35",lat:-45.0668,lon:168.5447,r:2000,hl:"Twelve Mile Delta, Glenorchy's red boatshed, the Isengard lookout and the Paradise beech forest."},
+ {id:"07",t:"Glenorchy road: Ithilien, Isengard, Lothlórien",when:"Ithilien camp 4:20 · Glenorchy 5:15 · Lothlórien and Isengard ~6:15–6:35",lat:-45.0668,lon:168.5447,r:2000,hl:"Twelve Mile Delta, Glenorchy's red boatshed, the Isengard lookout and the Paradise beech forest.",go:"Glenorchy–Queenstown Rd; park at the Twelve Mile Delta campsite. DOC view point: -45.0668, 168.5447."},
  {id:"12",t:"Glenorchy",when:"5:15–5:50 · red boatshed, lagoon boardwalk",lat:-44.851,lon:168.388,r:1200,hl:"Mount Earnslaw from the opening of The Two Towers, the Dart River, and what to do in town."},
- {id:"13",t:"Dan's Paddock: Isengard",when:"~6:15–6:30",lat:-44.6736,lon:168.3410,r:2000,hl:"DOC's Isengard location on the Glenorchy–Paradise Rd, where Gandalf rides to Saruman's tower."},
- {id:"14",t:"Paradise: Lothlórien",when:"~6:30",lat:-44.645,lon:168.333,r:1200,hl:"The beech forest just before the Paradise sign; paradise ducks and Galadriel's forest."},
+ {id:"15",t:"Glenorchy: wharf and red boatshed",when:"Tap on arrival · 5–10 min",lat:-44.851,lon:168.388,r:0,go:"In Glenorchy turn left down to the lake. Maps: “Glenorchy Wharf”. Free car park beside the red shed; toilets just south, by the boat ramp.",hl:"The classic photo, with Mount Earnslaw (Pikirakatahi) behind."},
+ {id:"16",t:"Glenorchy: lagoon boardwalk",when:"Tap at the start · 15–30 min",lat:-44.851,lon:168.388,r:0,go:"DOC: starts at the northern end of Glenorchy; follow the signs near the lake on Mull St. Walk from the wharf car park. Maps: “Glenorchy Walkway”. Don't park on the Glenorchy–Paradise Rd.",hl:"Flat wetland boardwalk with birds and mountain views; walk out a little way and back."},
+ {id:"13",t:"Dan's Paddock: Isengard",when:"~6:15–6:30",lat:-44.6736,lon:168.3410,r:2000,hl:"DOC's Isengard location on the Glenorchy–Paradise Rd, where Gandalf rides to Saruman's tower.",go:"From Glenorchy take the Glenorchy–Paradise Rd (gravel later). DOC location near the Rees-Dart Track: paste -44.6736, 168.3410 into Maps (DOC says its coordinates are guidelines)."},
+ {id:"14",t:"Paradise: Lothlórien",when:"~6:30",lat:-44.645,lon:168.333,r:1200,hl:"The beech forest just before the Paradise sign; paradise ducks and Galadriel's forest.",go:"Same road, about 20 km from Glenorchy: the beech woodland just before the Paradise sign. No verified pin; turn back if the fords are flooded."},
  {id:"10",t:"Bonus: Lord of the Rings trivia",when:"Drive back to Queenstown",lat:-45.000,lon:168.470,r:1500,hl:"Nine questions about the films and this trip, with 8-second pauses."},
  {id:"08",t:"Devil's Staircase & Kingston",when:"~8:15 and ~8:35",lat:-45.090,lon:168.745,r:3000,hl:"Lookout high above the lake, then Kingston, home of the Kingston Flyer."},
  {id:"09",t:"Bonus: New Zealand trivia",when:"Kingston → Te Anau",lat:-45.470,lon:168.680,r:3000,hl:"Nine questions about New Zealand, with 8-second pauses."},
@@ -105,7 +108,7 @@ ${STOPS.map(s=>{const x=X(s.lon),y=Y(s.lat),L=labels[s.id];return `<g class="pin
 const list=document.getElementById('list'),au=document.getElementById('au');
 let played={};try{played=JSON.parse(localStorage.getItem('rtr-sun2')||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem('rtr-sun2',JSON.stringify(played))}catch(e){}};
-const render=()=>{list.innerHTML=STOPS.map((s,i)=>`<section class="card${played[s.id]?' done':''}${i===cur?' on':''}" id="c${s.id}"><div class="num">${played[s.id]?'✓':+s.id}</div><h2>${s.t}</h2><div class="when">${s.when}${s.r?` · auto-plays within ${s.r/1000} km`:' · tap to play'}</div><p class="hl">${s.hl}</p><div class="row"><button class="btn play" data-i="${i}">${i===cur&&!au.paused?'Pause':'Play'}</button><button class="btn" data-m="${s.id}">${played[s.id]?'Mark unplayed':'Mark played'}</button></div></section>`).join('')};
+const render=()=>{list.innerHTML=STOPS.map((s,i)=>`<section class="card${played[s.id]?' done':''}${i===cur?' on':''}" id="c${s.id}"><div class="num">${played[s.id]?'✓':+s.id}</div><h2>${s.t}</h2><div class="when">${s.when}${s.r?` · auto-plays within ${s.r/1000} km`:' · tap to play'}</div><p class="hl">${s.hl}</p>${s.go?`<p class="go"><b>Getting there:</b> ${s.go}</p>`:''}<div class="row"><button class="btn play" data-i="${i}">${i===cur&&!au.paused?'Pause':'Play'}</button><button class="btn" data-m="${s.id}">${played[s.id]?'Mark unplayed':'Mark played'}</button></div></section>`).join('')};
 let cur=0;const urls={};
 const load=i=>{cur=i;const s=STOPS[i];au.src=urls[s.id]||('audio/'+s.id+'.mp3');document.getElementById('now').textContent=s.id+' '+s.t;render()};
 const play=i=>{if(i!==cur||!au.src)load(i);au.play().catch(()=>{document.getElementById('now').textContent='Tap ▶ to start '+STOPS[cur].t})};
