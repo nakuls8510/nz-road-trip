@@ -102,7 +102,7 @@ mapEl.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img">
 <path d="M${X(169.21)} ${Y(-44.92)} L ${X(169.25)} ${Y(-44.92)} L ${X(169.22)} ${Y(-45.04)} L ${X(169.19)} ${Y(-45.03)}Z" fill="var(--lake)"/>
 <path d="${path}" fill="none" stroke="var(--teal)" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" opacity=".35"/>
 <path d="${path}" fill="none" stroke="var(--teal)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-${STOPS.map(s=>{const x=X(s.lon),y=Y(s.lat),L=labels[s.id];return `<g class="pin" data-id="${s.id}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="20" fill="var(--orange)" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y+7}" text-anchor="middle" font-size="20" font-weight="800" fill="#fff">${+s.id}</text><text x="${x+L[1]}" y="${y+L[2]}" text-anchor="${L[3]}" font-size="28" font-weight="700" fill="var(--ink)" paint-order="stroke" stroke="var(--land)" stroke-width="7">${L[0]}</text></g>`}).join('')}
+${STOPS.map(s=>{const x=X(s.lon),y=Y(s.lat),L=labels[s.id]||["",0,0,"end"];return `<g class="pin" data-id="${s.id}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="20" fill="var(--orange)" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y+7}" text-anchor="middle" font-size="20" font-weight="800" fill="#fff">${+s.id}</text><text x="${x+L[1]}" y="${y+L[2]}" text-anchor="${L[3]}" font-size="28" font-weight="700" fill="var(--ink)" paint-order="stroke" stroke="var(--land)" stroke-width="7">${L[0]}</text></g>`}).join('')}
 <circle id="me" r="11" fill="#2f7bff" stroke="#fff" stroke-width="4" cx="-50" cy="-50"/>
 </svg>`;
 const list=document.getElementById('list'),au=document.getElementById('au');
