@@ -52,14 +52,14 @@ summary{font-weight:700;cursor:pointer;min-height:28px}
 @media(prefers-reduced-motion:no-preference){.card{transition:box-shadow .25s}}
 </style></head><body>
 <header>
-<h1>Road Trip Radio · Sunday</h1>
-<p class="sub">Mount Pisa → Arrowtown → Glenorchy → Te Anau. Tap a stop to play its episode as you arrive.</p>
+<h1>Road Trip Radio · Monday</h1>
+<p class="sub">Te Anau → Milford Road → Milford Sound and back. Tuesday and Wednesday clips are further down. Tap a stop to play its episode as you arrive.</p>
 </header>
 <div class="map" id="map" aria-label="Schematic route map"></div>
 <div class="status"><span class="pill" id="dl">Saving for offline…</span><span class="pill" id="gps">GPS: tap Start drive</span><button class="btn play" id="start">Start drive</button></div>
 <div class="player" role="region" aria-label="Player">
   <button id="pp" aria-label="Play">▶</button>
-  <div><div class="now" id="now">Ready: 01 Today at a glance</div><div class="prog"><i id="bar"></i></div></div>
+  <div><div class="now" id="now">Ready: Today at a glance</div><div class="prog"><i id="bar"></i></div></div>
   <div class="ctr"><button class="nav" id="prev" aria-label="Previous">◀</button><button class="nav" id="next" aria-label="Next">▶▶</button></div>
 </div>
 <main id="list"></main>
@@ -73,44 +73,44 @@ summary{font-weight:700;cursor:pointer;min-height:28px}
 <script>
 {
 const STOPS=[
- {id:"01",t:"Today at a glance",when:"Done",lat:-44.957,lon:169.237,r:0,hl:"A Middle-earth day: Kawarau Gorge, Arrowtown, Deer Park Heights, Glenorchy and Paradise, then Te Anau."},
- {id:"02",t:"Cromwell",when:"Done",lat:-45.042,lon:169.200,r:2500,hl:"The Big Fruit and the town that moved when Lake Dunstan flooded the old main street."},
- {id:"03",t:"Kawarau Gorge & the River Anduin",when:"Done ~1:10 PM",lat:-45.009,lon:168.899,r:4000,hl:"The 1880 bridge, the birthplace of bungy, and the gorge that played the River Anduin and the Pillars of the Kings."},
- {id:"04",t:"Arrowtown: where the Ring was lost",when:"1:25–2:25 with lunch",lat:-44.941,lon:168.832,r:2500,hl:"The Arrow River: the Ford of Bruinen and the Gladden Fields, a short walk from the car park."},
- {id:"05",t:"Deer Park Heights",when:"Not done today · moved to Tuesday",lat:-45.045,lon:168.705,r:0,hl:"Rohan's flight to Helm's Deep and the warg attack. Feed the animals; book ahead."},
- {id:"06",t:"Queenstown & Lake Wakatipu",when:"Early dinner ~3:25–4:00",lat:-45.031,lon:168.662,r:0,hl:"Gold rush history, the breathing lake, the TSS Earnslaw and the Remarkables."},
- {id:"07",t:"Glenorchy road: Ithilien, Isengard, Lothlórien",when:"Moved to Wednesday morning",lat:-45.0668,lon:168.5447,r:0,hl:"Twelve Mile Delta, Glenorchy's red boatshed, the Isengard lookout and the Paradise beech forest.",go:"Glenorchy–Queenstown Rd; park at the Twelve Mile Delta campsite. DOC view point: -45.0668, 168.5447."},
- {id:"12",t:"Glenorchy",when:"Moved to Wednesday morning",lat:-44.851,lon:168.388,r:0,hl:"Mount Earnslaw from the opening of The Two Towers, the Dart River, and what to do in town."},
- {id:"15",t:"Glenorchy: wharf and red boatshed",when:"Wednesday · tap on arrival",lat:-44.851,lon:168.388,r:0,go:"In Glenorchy turn left down to the lake. Maps: “Glenorchy Wharf”. Free car park beside the red shed; toilets just south, by the boat ramp.",hl:"The classic photo, with Mount Earnslaw (Pikirakatahi) behind."},
- {id:"16",t:"Glenorchy: lagoon boardwalk",when:"Wednesday · tap at the start",lat:-44.851,lon:168.388,r:0,go:"DOC: starts at the northern end of Glenorchy; follow the signs near the lake on Mull St. Walk from the wharf car park. Maps: “Glenorchy Walkway”. Don't park on the Glenorchy–Paradise Rd.",hl:"Flat wetland boardwalk with birds and mountain views; walk out a little way and back."},
- {id:"13",t:"Dan's Paddock: Isengard",when:"Moved to Wednesday morning",lat:-44.6736,lon:168.3410,r:0,hl:"DOC's Isengard location on the Glenorchy–Paradise Rd, where Gandalf rides to Saruman's tower.",go:"From Glenorchy take the Glenorchy–Paradise Rd (gravel later). DOC location near the Rees-Dart Track: paste -44.6736, 168.3410 into Maps (DOC says its coordinates are guidelines)."},
- {id:"14",t:"Paradise: Lothlórien",when:"Moved to Wednesday morning",lat:-44.645,lon:168.333,r:0,hl:"The beech forest just before the Paradise sign; paradise ducks and Galadriel's forest.",go:"Same road, about 20 km from Glenorchy: the beech woodland just before the Paradise sign. No verified pin; turn back if the fords are flooded."},
- {id:"10",t:"Bonus: Lord of the Rings trivia",when:"Play any time on tonight's drive",lat:-45.000,lon:168.470,r:0,hl:"Nine questions about the films and this trip, with 8-second pauses."},
- {id:"08",t:"Devil's Staircase & Kingston",when:"~6:00 and ~6:20",lat:-45.090,lon:168.745,r:3000,hl:"Lookout high above the lake, then Kingston, home of the Kingston Flyer."},
- {id:"09",t:"Bonus: New Zealand trivia",when:"Kingston → Te Anau",lat:-45.470,lon:168.680,r:3000,hl:"Nine questions about New Zealand, with 8-second pauses."},
- {id:"11",t:"Te Anau & the takahē",when:"Arrive ~7:50 PM · sanctuary tonight if it is still light",lat:-45.414,lon:167.718,r:5000,hl:"Lake Te Anau, and the takahē rediscovered across the lake in 1948."}
+ {id:"m01",t:"Today at a glance: Milford Sound",when:"Play at breakfast · leave Te Anau ~8:15",lat:-45.414,lon:167.718,r:0,hl:"The whole day in two minutes: stops, timings, rain and the 8 pm road closure.",go:"Fill up in Te Anau before you leave: no fuel on the Milford Road and no phone signal after Te Anau Downs."},
+ {id:"m02",t:"Into the Eglinton Valley",when:"~9:00 · auto-plays",lat:-45.08,lon:167.99,r:3000,hl:"Glacier-carved valley with a flat tussock floor; the only Fiordland valley you can drive through.",go:"No stop needed: it plays as you drive in. Lay-bys at the Eglinton Flats if you want a photo."},
+ {id:"m03",t:"Mirror Lakes",when:"~9:15–9:30",lat:-45.0286,lon:168.0108,r:1500,hl:"10-minute boardwalk, the backwards sign and the Earl Mountains in the water.",go:"Maps: “Mirror Lakes, Milford Road” (-45.0286, 168.0108). Signposted roadside car park on the left, 56 km from Te Anau. Boardwalk starts from the car park; the loop returns beside the road."},
+ {id:"m04",t:"45° South & Knobs Flat",when:"~9:40 · toilet stop",lat:-44.9629,lon:168.0188,r:1500,hl:"Halfway between the equator and the South Pole; avalanche and wildlife displays; the last flush toilets before Milford.",go:"Maps: “Knobs Flat” (62 km). Signposted roadside stop with a shelter of display panels and toilets."},
+ {id:"m05",t:"Lake Gunn Nature Walk",when:"~10:00–10:40",lat:-44.8942,lon:168.0753,r:1500,hl:"Flat 45-minute loop through mossy red beech forest; DOC calls it a good walk for children.",go:"Maps: “Lake Gunn Nature Walk” or “Cascade Creek Campsite” (-44.8942, 168.0753), 76 km. Turn left at the Cascade Creek sign; track car park is signposted on the right. In heavy rain walk 10 minutes in and back."},
+ {id:"m06",t:"Monkey Creek & the Homer Tunnel",when:"~11:05–11:20",lat:-44.79,lon:168.06,r:3000,hl:"Kea and whio country, then the 1.2 km Homer Tunnel, begun by five men with picks. Never feed the kea.",go:"After The Divide, Monkey Creek is a small signposted roadside stop. Homer Tunnel: lights on, wait at the traffic lights when they are working. Map pin is approximate."},
+ {id:"m07",t:"The Chasm",when:"~11:35–11:55",lat:-44.7214,lon:167.9508,r:1200,hl:"20-minute return walk to the Cleddau River pouring through carved rock.",go:"Maps: “The Chasm Walk” (-44.7214, 167.9508), 109 km. Large signposted car park on the left after the tunnel. Check DOC signs for any track changes."},
+ {id:"m08",t:"Milford Sound / Piopiotahi",when:"Arrive ~12:15 · cruise · leave by 3:00",lat:-44.672,lon:167.925,r:2500,hl:"A fiord, not a sound; Mitre Peak 1,692 m; seals, dolphins and tawaki penguins.",go:"Maps: “Milford Sound Visitor Terminal”. Park in the car parks near the terminal (fees apply); 10-minute covered walk to the terminal. Foreshore Walk starts at the car park entrance."},
+ {id:"m09",t:"Bonus: Fiordland trivia",when:"Drive back to Te Anau",lat:-44.9,lon:168.07,r:0,hl:"Eight questions about today, with 8-second pauses."},
+ {id:"11",t:"Te Anau & the takahē",when:"Back ~5:15 · bird sanctuary",lat:-45.43,lon:167.70,r:0,hl:"Lake Te Anau, and the takahē rediscovered across the lake in 1948.",go:"Maps: “Te Anau Bird Sanctuary”, Te Anau–Manapouri Rd, by the lake south of town. Park by the entrance."},
+ {id:"05",t:"Tuesday: Deer Park Heights",when:"Tuesday 1:00–2:15",lat:-45.045,lon:168.705,r:0,hl:"Rohan's flight to Helm's Deep and the warg attack. Book online ahead.",go:"432 Peninsula Rd, Queenstown. Book online; you will need the car registration."},
+ {id:"07",t:"Wednesday: Glenorchy road",when:"Wednesday 8:05",lat:-45.0668,lon:168.5447,r:0,hl:"Twelve Mile Delta (Ithilien), Glenorchy, Isengard and the Paradise beech forest.",go:"Glenorchy–Queenstown Rd; park at the Twelve Mile Delta campsite. DOC view point: -45.0668, 168.5447."},
+ {id:"15",t:"Wednesday: Glenorchy wharf & red boatshed",when:"Wednesday 8:55",lat:-44.851,lon:168.388,r:0,go:"In Glenorchy turn left down to the lake. Maps: “Glenorchy Wharf”. Free car park beside the red shed; toilets by the boat ramp.",hl:"The classic photo, with Mount Earnslaw behind."},
+ {id:"16",t:"Wednesday: Glenorchy lagoon boardwalk",when:"Wednesday 9:10",lat:-44.851,lon:168.388,r:0,go:"Starts at the northern end of Glenorchy near the lake on Mull St. Maps: “Glenorchy Walkway”.",hl:"Flat wetland boardwalk with birds and mountain views."},
+ {id:"12",t:"Wednesday: Glenorchy",when:"Wednesday",lat:-44.851,lon:168.388,r:0,hl:"Mount Earnslaw from the opening of The Two Towers, the Dart River, and the town."},
+ {id:"13",t:"Wednesday: Dan's Paddock (Isengard)",when:"Wednesday 9:55",lat:-44.6736,lon:168.3410,r:0,hl:"Where Gandalf rides to Saruman's tower.",go:"Glenorchy–Paradise Rd. Paste -44.6736, 168.3410 into Maps (DOC says its coordinates are guidelines)."},
+ {id:"14",t:"Wednesday: Paradise (Lothlórien)",when:"Wednesday ~10:20",lat:-44.645,lon:168.333,r:0,hl:"Beech forest just before the Paradise sign.",go:"About 20 km from Glenorchy, just before the Paradise sign. Turn back if the fords are flooded."},
+ {id:"10",t:"Bonus: Lord of the Rings trivia",when:"Any time",lat:-45.0,lon:168.47,r:0,hl:"Nine questions about the films, with 8-second pauses."}
 ];
-const ROUTE=[[-44.957,169.237],[-45.042,169.200],[-45.030,169.100],[-45.015,169.000],[-45.016,168.940],[-45.009,168.899],[-44.990,168.860],[-44.941,168.832],[-44.990,168.860],[-45.000,168.850],[-45.022,168.735],[-45.045,168.705],[-45.022,168.735],[-45.031,168.662],[-45.050,168.600],[-45.0668,168.5447],[-45.000,168.470],[-44.851,168.388],[-44.780,168.380],[-44.6736,168.3410],[-44.780,168.380],[-44.851,168.388],[-45.000,168.470],[-45.0668,168.5447],[-45.050,168.600],[-45.031,168.662],[-45.022,168.735],[-45.080,168.740],[-45.160,168.770],[-45.335,168.718],[-45.470,168.680],[-45.510,168.580],[-45.650,168.470],[-45.670,168.240],[-45.414,167.718]];
-const W=1000,H=760,lo0=167.55,lo1=169.40,la0=-44.62,la1=-45.75;
+const ROUTE=[[-45.414,167.718],[-45.30,167.80],[-45.19,167.83],[-45.08,167.99],[-45.0286,168.0108],[-44.9995,168.0079],[-44.9629,168.0188],[-44.8942,168.0753],[-44.83,168.12],[-44.79,168.06],[-44.766,168.01],[-44.7214,167.9508],[-44.672,167.925]];
+const W=800,H=1100,lo0=167.60,lo1=168.25,la0=-44.60,la1=-45.47;
 const X=lo=>(lo-lo0)/(lo1-lo0)*W, Y=la=>(la-la0)/(la1-la0)*H;
 const mapEl=document.getElementById('map');
 const path=ROUTE.map((p,i)=>(i?'L':'M')+X(p[1]).toFixed(1)+' '+Y(p[0]).toFixed(1)).join(' ');
-const labels={"01":["",0,0,"end"],"02":["",0,0,"end"],"03":["",0,0,"end"],"04":["Arrowtown",22,-14,"start"],"05":["",0,0,"end"],"06":["Queenstown",-6,44,"end"],"07":["Glenorchy",-26,-14,"end"],"10":["",0,0,"end"],"12":["",0,0,"end"],"13":["",0,0,"end"],"14":["Paradise",-26,-8,"end"],"08":["",0,0,"end"],"09":["",0,0,"end"],"11":["Te Anau",26,8,"start"]};
+const labels={"m01":["Te Anau",26,8,"start"],"m03":["Mirror Lakes",28,8,"start"],"m05":["Lake Gunn",28,8,"start"],"m07":["The Chasm",-28,8,"end"],"m08":["Milford Sound",-28,-10,"end"]};
 mapEl.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img">
-<path d="M${X(168.62)} ${Y(-44.95)} C ${X(168.45)} ${Y(-45.0)}, ${X(168.70)} ${Y(-45.15)}, ${X(168.72)} ${Y(-45.33)} L ${X(168.76)} ${Y(-45.33)} C ${X(168.78)} ${Y(-45.12)}, ${X(168.66)} ${Y(-45.05)}, ${X(168.75)} ${Y(-45.03)} L ${X(168.74)} ${Y(-45.01)} C ${X(168.60)} ${Y(-45.0)}, ${X(168.55)} ${Y(-44.98)}, ${X(168.66)} ${Y(-44.94)}Z" fill="var(--lake)"/>
 <path d="M${X(167.68)} ${Y(-45.05)} L ${X(167.80)} ${Y(-45.05)} L ${X(167.78)} ${Y(-45.42)} L ${X(167.70)} ${Y(-45.42)}Z" fill="var(--lake)"/>
-<path d="M${X(169.21)} ${Y(-44.92)} L ${X(169.25)} ${Y(-44.92)} L ${X(169.22)} ${Y(-45.04)} L ${X(169.19)} ${Y(-45.03)}Z" fill="var(--lake)"/>
 <path d="${path}" fill="none" stroke="var(--teal)" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" opacity=".35"/>
 <path d="${path}" fill="none" stroke="var(--teal)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-${STOPS.map(s=>{const x=X(s.lon),y=Y(s.lat),L=labels[s.id]||["",0,0,"end"];return `<g class="pin" data-id="${s.id}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="20" fill="var(--orange)" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y+7}" text-anchor="middle" font-size="20" font-weight="800" fill="#fff">${+s.id}</text><text x="${x+L[1]}" y="${y+L[2]}" text-anchor="${L[3]}" font-size="28" font-weight="700" fill="var(--ink)" paint-order="stroke" stroke="var(--land)" stroke-width="7">${L[0]}</text></g>`}).join('')}
+${STOPS.map(s=>{const x=X(s.lon),y=Y(s.lat),L=labels[s.id]||["",0,0,"end"];return `<g class="pin" data-id="${s.id}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="20" fill="var(--orange)" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y+7}" text-anchor="middle" font-size="20" font-weight="800" fill="#fff">${s.id.replace(/^m0?/,"")}</text><text x="${x+L[1]}" y="${y+L[2]}" text-anchor="${L[3]}" font-size="28" font-weight="700" fill="var(--ink)" paint-order="stroke" stroke="var(--land)" stroke-width="7">${L[0]}</text></g>`}).join('')}
 <circle id="me" r="11" fill="#2f7bff" stroke="#fff" stroke-width="4" cx="-50" cy="-50"/>
 </svg>`;
 const list=document.getElementById('list'),au=document.getElementById('au');
-let played={};try{played=JSON.parse(localStorage.getItem('rtr-sun2')||'{}')}catch(e){}
-const save=()=>{try{localStorage.setItem('rtr-sun2',JSON.stringify(played))}catch(e){}};
-const render=()=>{list.innerHTML=STOPS.map((s,i)=>`<section class="card${played[s.id]?' done':''}${i===cur?' on':''}" id="c${s.id}"><div class="num">${played[s.id]?'✓':+s.id}</div><h2>${s.t}</h2><div class="when">${s.when}${s.r?` · auto-plays within ${s.r/1000} km`:' · tap to play'}</div><p class="hl">${s.hl}</p>${s.go?`<p class="go"><b>Getting there:</b> ${s.go}</p>`:''}<div class="row"><button class="btn play" data-i="${i}">${i===cur&&!au.paused?'Pause':'Play'}</button><button class="btn" data-m="${s.id}">${played[s.id]?'Mark unplayed':'Mark played'}</button></div></section>`).join('')};
+let played={};try{played=JSON.parse(localStorage.getItem('rtr-mon')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('rtr-mon',JSON.stringify(played))}catch(e){}};
+const render=()=>{list.innerHTML=STOPS.map((s,i)=>`<section class="card${played[s.id]?' done':''}${i===cur?' on':''}" id="c${s.id}"><div class="num">${played[s.id]?'✓':s.id.replace(/^m0?/,'')}</div><h2>${s.t}</h2><div class="when">${s.when}${s.r?` · auto-plays within ${s.r/1000} km`:' · tap to play'}</div><p class="hl">${s.hl}</p>${s.go?`<p class="go"><b>Getting there:</b> ${s.go}</p>`:''}<div class="row"><button class="btn play" data-i="${i}">${i===cur&&!au.paused?'Pause':'Play'}</button><button class="btn" data-m="${s.id}">${played[s.id]?'Mark unplayed':'Mark played'}</button></div></section>`).join('')};
 let cur=0;const urls={};
-const load=i=>{cur=i;const s=STOPS[i];au.src=urls[s.id]||('audio/'+s.id+'.mp3');document.getElementById('now').textContent=s.id+' '+s.t;render()};
+const load=i=>{cur=i;const s=STOPS[i];au.src=urls[s.id]||('audio/'+s.id+'.mp3');document.getElementById('now').textContent=s.t;render()};
 const play=i=>{if(i!==cur||!au.src)load(i);au.play().catch(()=>{document.getElementById('now').textContent='Tap ▶ to start '+STOPS[cur].t})};
 document.getElementById('pp').onclick=()=>{if(!au.src)load(cur);au.paused?play(cur):au.pause()};
 document.getElementById('prev').onclick=()=>play(Math.max(0,cur-1));
@@ -134,10 +134,11 @@ document.getElementById('start').onclick=()=>{
  wake();
  if(!navigator.geolocation){gp.textContent='GPS not available: tap Play at each stop';return}
  gp.textContent='GPS: finding you…';
- navigator.geolocation.watchPosition(p=>{const {latitude:la,longitude:lo}=p.coords;const me=document.getElementById('me');me.setAttribute('cx',X(lo));me.setAttribute('cy',Y(la));
+ let last=null;setInterval(()=>{if(last)chk(last)},5000);const chk=p=>{last=p;const {latitude:la,longitude:lo}=p.coords;const me=document.getElementById('me');me.setAttribute('cx',X(lo));me.setAttribute('cy',Y(la));
   let best=null;for(const s of STOPS){if(!s.r||played[s.id])continue;const d=dist(la,lo,s.lat,s.lon);if(!best||d<best.d)best={s,d}}
   gp.textContent=best?`GPS on · next: ${best.s.t}, ${(best.d/1000).toFixed(1)} km`:'GPS on · all stops played';gp.classList.add('ok');
-  if(best&&best.d<best.s.r&&au.paused){played[best.s.id]=true;save();play(STOPS.indexOf(best.s))}},
+  if(best&&best.d<best.s.r&&au.paused){played[best.s.id]=true;save();play(STOPS.indexOf(best.s))}};
+ navigator.geolocation.watchPosition(chk,
  err=>{gp.textContent='Location blocked: allow it in Settings, or tap Play';gp.classList.remove('ok')},{enableHighAccuracy:true,maximumAge:10000});
  document.getElementById('start').textContent='Driving';};
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
