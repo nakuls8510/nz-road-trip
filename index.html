@@ -72,17 +72,17 @@ summary{font-weight:700;cursor:pointer;min-height:28px}
 <script>
 {
 const STOPS=[
- {id:"01",t:"Today at a glance",when:"Before leaving Mount Pisa · ~9:15",lat:-44.957,lon:169.237,r:0,hl:"A Middle-earth day: Kawarau Gorge, Arrowtown, Deer Park Heights, Glenorchy and Paradise, then Te Anau."},
- {id:"02",t:"Cromwell",when:"~9:30 fuel stop",lat:-45.042,lon:169.200,r:2500,hl:"The Big Fruit and the town that moved when Lake Dunstan flooded the old main street."},
- {id:"03",t:"Kawarau Gorge & the River Anduin",when:"10:05–10:20",lat:-45.009,lon:168.899,r:4000,hl:"The 1880 bridge, the birthplace of bungy, and the gorge that played the River Anduin and the Pillars of the Kings."},
- {id:"04",t:"Arrowtown: where the Ring was lost",when:"10:35–11:05",lat:-44.941,lon:168.832,r:2500,hl:"The Arrow River: the Ford of Bruinen and the Gladden Fields, a short walk from the car park."},
- {id:"05",t:"Deer Park Heights",when:"11:25–12:30 (optional)",lat:-45.045,lon:168.705,r:1500,hl:"Rohan's flight to Helm's Deep and the warg attack. Feed the animals; book ahead."},
- {id:"06",t:"Queenstown & Lake Wakatipu",when:"12:45–1:30 lunch",lat:-45.031,lon:168.662,r:1500,hl:"Gold rush history, the breathing lake, the TSS Earnslaw and the Remarkables."},
- {id:"07",t:"Glenorchy road: Ithilien, Isengard, Lothlórien",when:"~1:50–3:35",lat:-44.995,lon:168.565,r:3000,hl:"Twelve Mile Delta, Glenorchy's red boatshed, the Isengard lookout and the Paradise beech forest."},
+ {id:"01",t:"Today at a glance",when:"Done",lat:-44.957,lon:169.237,r:0,hl:"A Middle-earth day: Kawarau Gorge, Arrowtown, Deer Park Heights, Glenorchy and Paradise, then Te Anau."},
+ {id:"02",t:"Cromwell",when:"Done",lat:-45.042,lon:169.200,r:2500,hl:"The Big Fruit and the town that moved when Lake Dunstan flooded the old main street."},
+ {id:"03",t:"Kawarau Gorge & the River Anduin",when:"Done ~1:10 PM",lat:-45.009,lon:168.899,r:4000,hl:"The 1880 bridge, the birthplace of bungy, and the gorge that played the River Anduin and the Pillars of the Kings."},
+ {id:"04",t:"Arrowtown: where the Ring was lost",when:"1:25–2:25 with lunch",lat:-44.941,lon:168.832,r:2500,hl:"The Arrow River: the Ford of Bruinen and the Gladden Fields, a short walk from the car park."},
+ {id:"05",t:"Deer Park Heights",when:"Skipped today",lat:-45.045,lon:168.705,r:0,hl:"Rohan's flight to Helm's Deep and the warg attack. Feed the animals; book ahead."},
+ {id:"06",t:"Queenstown & Lake Wakatipu",when:"Dinner 6:05–7:00",lat:-45.031,lon:168.662,r:1500,hl:"Gold rush history, the breathing lake, the TSS Earnslaw and the Remarkables."},
+ {id:"07",t:"Glenorchy road: Ithilien, Isengard, Lothlórien",when:"~3:05 Twelve Mile Delta · 3:35 Glenorchy · 4:40 Paradise",lat:-44.995,lon:168.565,r:3000,hl:"Twelve Mile Delta, Glenorchy's red boatshed, the Isengard lookout and the Paradise beech forest."},
  {id:"10",t:"Bonus: Lord of the Rings trivia",when:"Glenorchy → Queenstown",lat:-45.020,lon:168.600,r:2000,hl:"Nine questions about the films and this trip, with 8-second pauses."},
- {id:"08",t:"Devil's Staircase & Kingston",when:"~5:15 and ~5:35",lat:-45.090,lon:168.745,r:3000,hl:"Lookout high above the lake, then Kingston, home of the Kingston Flyer."},
+ {id:"08",t:"Devil's Staircase & Kingston",when:"~7:30 and ~7:50",lat:-45.090,lon:168.745,r:3000,hl:"Lookout high above the lake, then Kingston, home of the Kingston Flyer."},
  {id:"09",t:"Bonus: New Zealand trivia",when:"Kingston → Te Anau",lat:-45.470,lon:168.680,r:3000,hl:"Nine questions about New Zealand, with 8-second pauses."},
- {id:"11",t:"Te Anau & the takahē",when:"~7:15 sanctuary, 8:15 dinner",lat:-45.414,lon:167.718,r:5000,hl:"Lake Te Anau, and the takahē rediscovered across the lake in 1948."}
+ {id:"11",t:"Te Anau & the takahē",when:"Arrive ~9:20 PM · sanctuary moved to Monday",lat:-45.414,lon:167.718,r:5000,hl:"Lake Te Anau, and the takahē rediscovered across the lake in 1948."}
 ];
 const ROUTE=[[-44.957,169.237],[-45.042,169.200],[-45.030,169.100],[-45.015,169.000],[-45.016,168.940],[-45.009,168.899],[-44.990,168.860],[-44.941,168.832],[-44.990,168.860],[-45.000,168.850],[-45.022,168.735],[-45.045,168.705],[-45.022,168.735],[-45.031,168.662],[-45.000,168.590],[-44.995,168.565],[-44.873,168.390],[-44.810,168.380],[-44.700,168.360],[-44.810,168.380],[-44.873,168.390],[-45.031,168.662],[-45.022,168.735],[-45.080,168.740],[-45.160,168.770],[-45.335,168.718],[-45.470,168.680],[-45.510,168.580],[-45.650,168.470],[-45.670,168.240],[-45.414,167.718]];
 const W=1000,H=760,lo0=167.55,lo1=169.40,la0=-44.62,la1=-45.75;
