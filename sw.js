@@ -1,4 +1,4 @@
-const C='rtr-v9',T='rtr-tiles';
+const C='rtr-v10',T='rtr-tiles';
 const A=['m01','m02','m03','m04','m05','m06','m07','m08','m09','11','06','05','07','12','15','16','13','14','10','t01','w01','w02'];
 const FILES=['./','index.html','manifest.json','icon-192.png','icon-512.png','vendor/leaflet.js','vendor/leaflet.css',...A.map(a=>'audio/'+a+'.mp3')];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)));self.skipWaiting()});

@@ -85,7 +85,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 @media(prefers-reduced-motion:no-preference){.card{transition:box-shadow .2s,opacity .2s}}
 </style></head><body>
 <header>
- <div class="top"><h1>Road Trip Radio<small id="sub">Plan + audio guide · v4 (Tue plan, 8 PM Mon)</small></h1><button class="start" id="start">Start drive</button></div>
+ <div class="top"><h1>Road Trip Radio<small id="sub">Plan + audio guide · v5 (Tue 9:30 checkout)</small></h1><button class="start" id="start">Start drive</button></div>
  <div class="tabs" role="tablist" id="tabs"></div>
 </header>
 <div id="map" aria-label="Map of today's route">
@@ -146,19 +146,19 @@ const DAYS=[
  alert:"<b>Book Deer Park Heights online tonight</b> (needs the car's registration). Glenorchy ~10 °C, about 55% chance of showers. Paradise road is gravel with fords: after Monday's rain, if water is running across the road, turn around. Fuel in Queenstown before Glenorchy.",
  route:[[-45.414,167.718],[-45.53,167.96],[-45.67,168.24],[-45.66,168.45],[-45.335,168.718],[-45.16,168.77],[-45.09,168.745],[-45.02,168.74],[-45.046,168.703],[-45.031,168.662],[-45.050,168.600],[-45.0668,168.5447],[-45.000,168.470],[-44.851,168.388],[-44.780,168.380],[-44.6736,168.3410],[-44.645,168.333],[-44.6736,168.3410],[-44.780,168.380],[-44.851,168.388],[-45.000,168.470],[-45.0668,168.5447],[-45.050,168.600],[-45.031,168.662]],
  items:[
- {t:"7:45",m:465,title:"Before you leave",p:"Check out of the Te Anau Airbnb. Jackets, snacks, water.",a:"t01",at:"Tuesday at a glance",lat:-45.414,lon:167.718},
- {t:"8:00",m:480,title:"Leave Te Anau",p:"SH94 east to Mossburn.",lat:-45.414,lon:167.718},
- {t:"8:45",m:525,title:"Mossburn",p:"Fuel and coffee, then on past Kingston and along Lake Wakatipu.",lat:-45.67,lon:168.24,nav:{q:"Mossburn"}},
- {t:"10:00",m:600,title:"Deer Park Heights: Rohan & the wargs",p:"5 km self-drive through the farm; hand-feed the animals; LOTR film sites (Rohan's flight to Helm's Deep, the warg attack). Animal food is a $2 coin per bucket.",a:"05",r:1500,lat:-45.046,lon:168.703,nav:{q:"Deer Park Heights, 432 Peninsula Road, Queenstown"},go:"432 Peninsula Rd, Kelvin Heights, off SH6 at Frankton on the way in. Book online first; you'll get an access code for the gate (entry and exit)."},
- {t:"11:45",m:705,title:"Queenstown: lunch & fuel",p:"Lunch in town; fill the tank before Glenorchy.",a:"06",at:"Queenstown & Lake Wakatipu",lat:-45.031,lon:168.662,nav:{q:"Queenstown"},go:"Central parking is paid/time-limited; the Queenstown Gardens end is easier."},
- {t:"12:55",m:775,title:"Twelve Mile Delta: Ithilien",p:"Faramir's Rangers, the oliphaunts and the po-tay-toes spot.",a:"07",r:1500,lat:-45.0668,lon:168.5447,nav:{lat:-45.0668,lon:168.5447},go:"Glenorchy–Queenstown Rd, ~20 min from town; park at the Twelve Mile Delta campsite. DOC view point -45.0668, 168.5447."},
- {t:"1:30",m:810,title:"Glenorchy (listen on the drive)",p:"Mount Earnslaw, the Dart River and the town.",a:"12",r:4000,lat:-44.90,lon:168.42},
- {t:"1:55",m:835,title:"Glenorchy wharf & red boatshed",p:"The classic photo with Mount Earnslaw behind.",a:"15",lat:-44.851,lon:168.388,nav:{q:"Glenorchy Wharf"},go:"Turn left down to the lake; free car park beside the shed; toilets by the boat ramp."},
- {t:"2:15",m:855,title:"Glenorchy lagoon boardwalk",p:"Flat wetland boardwalk; walk out a little way and back. Café stop in town after.",a:"16",lat:-44.848,lon:168.386,nav:{q:"Glenorchy Walkway"},go:"North end of town near the lake on Mull St; walk from the wharf car park."},
- {t:"3:10",m:910,title:"Dan's Paddock: Isengard",p:"Gandalf rides to Saruman's tower.",a:"13",lat:-44.6736,lon:168.3410,nav:{lat:-44.6736,lon:168.3410},go:"Glenorchy–Paradise Rd (gravel). DOC coordinates are a guideline."},
- {t:"3:35",m:935,title:"Paradise: Lothlórien",p:"Beech forest just before the Paradise sign. Turn back by 4:00.",a:"14",lat:-44.645,lon:168.333,go:"~20 km from Glenorchy. No verified pin. Don't drive through water running across the road."},
- {t:"5:15",m:1035,title:"Back in Queenstown",p:"Check in; quick break.",lat:-45.031,lon:168.662},
- {t:"5:45",m:1065,title:"Skyline gondola, luge & dinner",p:"Kids ride the luge with an adult. Check luge hours for the evening.",lat:-45.0310,lon:168.6585,nav:{q:"Skyline Queenstown"},go:"Car park at 53 Brecon St, behind the gondola."},
+ {t:"9:15",m:555,title:"Before you leave",p:"Check out of the Te Anau Airbnb by 9:30. Jackets, snacks, water.",a:"t01",at:"Tuesday at a glance",lat:-45.414,lon:167.718},
+ {t:"9:30",m:570,title:"Leave Te Anau",p:"SH94 east to Mossburn.",lat:-45.414,lon:167.718},
+ {t:"10:15",m:615,title:"Mossburn",p:"Fuel and coffee, then on past Kingston and along Lake Wakatipu.",lat:-45.67,lon:168.24,nav:{q:"Mossburn"}},
+ {t:"11:30",m:690,title:"Deer Park Heights: Rohan & the wargs",p:"5 km self-drive through the farm; hand-feed the animals; LOTR film sites (Rohan's flight to Helm's Deep, the warg attack). Animal food is a $2 coin per bucket.",a:"05",r:1500,lat:-45.046,lon:168.703,nav:{q:"Deer Park Heights, 432 Peninsula Road, Queenstown"},go:"432 Peninsula Rd, Kelvin Heights, off SH6 at Frankton on the way in. Book online first; you'll get an access code for the gate (entry and exit)."},
+ {t:"12:45",m:765,title:"Queenstown: lunch & fuel",p:"Lunch in town; fill the tank before Glenorchy.",a:"06",at:"Queenstown & Lake Wakatipu",lat:-45.031,lon:168.662,nav:{q:"Queenstown"},go:"Central parking is paid/time-limited; the Queenstown Gardens end is easier."},
+ {t:"1:55",m:835,title:"Twelve Mile Delta: Ithilien",p:"Faramir's Rangers, the oliphaunts and the po-tay-toes spot.",a:"07",r:1500,lat:-45.0668,lon:168.5447,nav:{lat:-45.0668,lon:168.5447},go:"Glenorchy–Queenstown Rd, ~20 min from town; park at the Twelve Mile Delta campsite. DOC view point -45.0668, 168.5447."},
+ {t:"2:30",m:870,title:"Glenorchy (listen on the drive)",p:"Mount Earnslaw, the Dart River and the town.",a:"12",r:4000,lat:-44.90,lon:168.42},
+ {t:"2:50",m:890,title:"Glenorchy wharf & red boatshed",p:"The classic photo with Mount Earnslaw behind.",a:"15",lat:-44.851,lon:168.388,nav:{q:"Glenorchy Wharf"},go:"Turn left down to the lake; free car park beside the shed; toilets by the boat ramp."},
+ {t:"3:10",m:910,title:"Glenorchy lagoon boardwalk",p:"Flat wetland boardwalk; walk out a little way and back. Café stop in town after.",a:"16",lat:-44.848,lon:168.386,nav:{q:"Glenorchy Walkway"},go:"North end of town near the lake on Mull St; walk from the wharf car park."},
+ {t:"4:00",m:960,title:"Dan's Paddock: Isengard",p:"Gandalf rides to Saruman's tower.",a:"13",lat:-44.6736,lon:168.3410,nav:{lat:-44.6736,lon:168.3410},go:"Glenorchy–Paradise Rd (gravel). DOC coordinates are a guideline."},
+ {t:"4:25",m:985,title:"Paradise: Lothlórien",p:"Beech forest just before the Paradise sign. Turn back by 4:50.",a:"14",lat:-44.645,lon:168.333,go:"~20 km from Glenorchy. No verified pin. Don't drive through water running across the road."},
+ {t:"6:05",m:1085,title:"Back in Queenstown",p:"Check in; quick break.",lat:-45.031,lon:168.662},
+ {t:"6:30",m:1110,title:"Skyline gondola, luge & dinner",p:"Kids ride the luge with an adult. Check luge closing time; if it closes early, do the gondola and dinner only.",lat:-45.0310,lon:168.6585,nav:{q:"Skyline Queenstown"},go:"Car park at 53 Brecon St, behind the gondola."},
  {t:"Any",m:null,title:"Bonus: Lord of the Rings trivia",p:"Nine questions, 8-second pauses.",a:"10",lat:null,lon:null}
  ]},
 {key:"wed",tab:"Wed 2",date:"2026-12-02",title:"Kiwi Park, then fly home",sub:"Queenstown → Kiwi Park → Frankton → Queenstown Airport",
